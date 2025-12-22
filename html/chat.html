@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* --- ÜST BAR (Kişi Bilgisi) --- */
+        .chat-header {
+            background-color: #1e293b;
+            padding: 15px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #334155;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.2);
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background-color: #f59e0b; /* Turuncu */
+            color: #1e293b;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .user-details h3 { margin: 0; color: white; }
+        .user-details p { margin: 0; font-size: 0.85rem; color: #94a3b8; }
+
+        .btn-close {
+            background: transparent;
+            border: 1px solid #ef4444;
+            color: #ef4444;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            text-decoration: none;
+        }
+        .btn-close:hover { background: #ef4444; color: white; }
+
+        /* --- SOHBET ALANI --- */
+        .chat-area {
+            flex: 1;
+            padding: 30px;
+            overflow-y: auto;
+            background-image: radial-gradient(#1e293b 1px, transparent 1px);
+            background-size: 20px 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        /* Mesaj Balonları */
+        .message {
+            max-width: 60%;
+            padding: 15px;
+            border-radius: 15px;
+            position: relative;
+            line-height: 1.4;
+            font-size: 0.95rem;
+        }
+
+        /* Hasta Mesajı (Solda) */
+        .msg-incoming {
+            align-self: flex-start;
+            background-color: #334155;
+            color: white;
+            border-bottom-left-radius: 2px;
+        }
+
+        /* Doktor Mesajı (Sağda) */
+        .msg-outgoing {
+            align-self: flex-end;
+            background-color: #2563eb; /* Mavi */
+            color: white;
+            border-bottom-right-radius: 2px;
+        }
+
+        .msg-time {
+            font-size: 0.7rem;
+            color: rgba(255,255,255,0.6);
+            display: block;
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        /* --- ALT BAR (Yazma Alanı) --- */
+        .chat-input-area {
+            background-color: #1e293b;
+            padding: 20px;
+            display: flex;
+            gap: 15px;
+            border-top: 1px solid #334155;
+        }
+
+        input {
+            flex: 1;
+            padding: 15px;
+            border-radius: 30px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: white;
+            outline: none;
+        }
+        input:focus { border-color: #2563eb; }
+
+        .btn-send {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            border: none;
+            background-color: #2563eb;
+            color: white;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-send:hover { background-color: #1d4ed8; transform: scale(1.1); }
+
+    </style>
+</head>
+<body>
+
+    <div class="chat-header">
+        <div class="user-info">
+            <div class="avatar" id="avatarHarf">A</div>
+            <div class="user-details">
+                <h3 id="chatBaslik">Yükleniyor...</h3>
+                <p id="chatKonu">Konu: ...</p>
+            </div>
+        </div>
+        <a href="hastalar.html" class="btn-close"><i class="fa-solid fa-xmark"></i> Kapat</a>
+    </div>
+
+    <div class="chat-area" id="mesajKutusu">
+        </div>
+
+    <div class="chat-input-area">
+        <input type="text" id="mesajGirdisi" placeholder="Mesajınızı yazın..." onkeypress="enterBasildi(event)">
+        <button class="btn-send" onclick="cevapGonder()"><i class="fa-solid fa-paper-plane"></i></button>
+    </div>
+
+    <script>
+        const fs = require('fs');
+        const path = require('path');
+        const aktifMesajId = localStorage.getItem('chat_mesaj_id');
+        // Hafızadan bilgileri çek
+        const hedefKisi = localStorage.getItem('chat_hedef_kisi') || 'Bilinmeyen Hasta';
+        const konu = localStorage.getItem('chat_konu') || 'Genel';
+        const ilkMesaj = localStorage.getItem('chat_ilk_mesaj') || '';
+
+        // Dosya Yolları
+        const historyPath = path.join(__dirname, '../json/sohbet_gecmisi.json');
+
+        // Ekrana Bilgileri Bas
+        document.getElementById('chatBaslik').innerText = hedefKisi;
+        document.getElementById('chatKonu').innerText = "Konu: " + konu;
+        document.getElementById('avatarHarf').innerText = hedefKisi.charAt(0).toUpperCase();
+
+        const mesajKutusu = document.getElementById('mesajKutusu');
+
+        // 1. Önce Hastanın İlk Mesajını Göster (Sabit)
+        if (ilkMesaj) {
+            mesajKutusu.innerHTML += `
+                <div class="message msg-incoming">
+                    ${ilkMesaj}
+                    <span class="msg-time">İlk Mesaj</span>
+                </div>
+            `;
+        }
+
+        // 2. Geçmiş Sohbetleri Yükle
+        let sohbetGecmisi = [];
+        if (fs.existsSync(historyPath)) {
+            try {
+                const veri = fs.readFileSync(historyPath, 'utf8');
+                const tumGecmis = JSON.parse(veri);
+                
+                // Sadece BU hasta ile olan mesajları filtrele
+                sohbetGecmisi = tumGecmis.filter(m => m.mesajId == aktifMesajId);
+                
+                sohbetGecmisi.forEach(msg => {
+                    const stil = msg.yon === 'giden' ? 'msg-outgoing' : 'msg-incoming';
+                    mesajKutusu.innerHTML += `
+                        <div class="message ${stil}">
+                            ${msg.icerik}
+                            <span class="msg-time">${msg.tarih}</span>
+                        </div>
+                    `;
+                });
+            } catch(e) { console.log("Geçmiş yükleme hatası", e); }
+        }
+
+        // Scroll'u en aşağı indir
+        mesajKutusu.scrollTop = mesajKutusu.scrollHeight;
+
+        // Mesaj Gönderme Fonksiyonu
+        function cevapGonder() {
+            const girdi = document.getElementById('mesajGirdisi');
+            const icerik = girdi.value.trim();
+
+            if (!icerik) return;
+
+            // 1. Ekrana Ekle
+            const saat = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            mesajKutusu.innerHTML += `
+                <div class="message msg-outgoing">
+                    ${icerik}
+                    <span class="msg-time">${saat}</span>
+                </div>
+            `;
+
+            // 2. Dosyaya Kaydet
+            kaydet(icerik);
+
+            // 3. Temizle
+            girdi.value = '';
+            mesajKutusu.scrollTop = mesajKutusu.scrollHeight;
+        }
+
+        function kaydet(mesajIcerigi) {
+            let tumKayitlar = [];
+            
+            if (fs.existsSync(historyPath)) {
+                try {
+                    tumKayitlar = JSON.parse(fs.readFileSync(historyPath, 'utf8'));
+                } catch(e) {}
+            }
+
+            tumKayitlar.push({
+                mesajId: aktifMesajId, // <--- YENİ (Cevabı bu ID'ye kilitliyoruz)
+                kisi: hedefKisi,   // Hangi hastaya yazdık?
+                yon: 'giden',      // Biz yazdık (Doktor)
+                icerik: mesajIcerigi,
+                tarih: new Date().toLocaleDateString() + ' ' + new Date().toLocaleTimeString()
+            });
+
+            fs.writeFileSync(historyPath, JSON.stringify(tumKayitlar, null, 4));
+        }
+
+        function enterBasildi(event) {
+            if (event.key === "Enter") cevapGonder();
+        }
+    </script>
+
+</body>
+</html>

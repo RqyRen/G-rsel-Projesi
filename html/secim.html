@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f4f8; 
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            animation: sayfaAcilis 1s ease-out;
+        }
+
+        /* --- ÜST BAR (NAVBAR) --- */
+        .navbar {
+            width: 90%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 20px;
+            position: relative; /* Bildirim kutusu için gerekli */
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: #0d47a1; 
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-area {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        /* --- BİLDİRİM ZİLİ TASARIMI --- */
+        .notification-wrapper {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .bell-icon {
+            font-size: 1.5rem;
+            color: #334155;
+            transition: 0.3s;
+        }
+
+        .bell-icon:hover { color: #2196f3; transform: rotate(15deg); }
+
+        /* Kırmızı Bildirim Sayısı */
+        .badge-count {
+            position: absolute;
+            top: -5px;
+            right: -5px;
+            background-color: #ef4444;
+            color: white;
+            font-size: 0.7rem;
+            font-weight: bold;
+            padding: 2px 6px;
+            border-radius: 50%;
+            border: 2px solid #f0f4f8;
+            display: none; /* Başlangıçta gizli kalsın*/
+        }
+
+        /* Açılır Bildirim Kutusu */
+        .notification-dropdown {
+            position: absolute;
+            top: 50px;
+            right: 0;
+            width: 350px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 15px;
+            display: none; /* Tıklayınca açılacak */
+            z-index: 1000;
+            border: 1px solid #e2e8f0;
+        }
+
+        .notification-dropdown h4 { margin: 0 0 10px 0; color: #333; border-bottom: 1px solid #eee; padding-bottom: 5px; }
+        
+        .notif-item {
+            background-color: #f8fafc;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            border-left: 4px solid #2196f3;
+            font-size: 0.9rem;
+        }
+        
+        .notif-date { font-size: 0.75rem; color: #94a3b8; display: block; margin-top: 5px; text-align: right; }
+        .notif-text { color: #334155; }
+
+        /* --- ÇIKIŞ BUTONU --- */
+        .btn-logout {
+            background: #ffecb3;
+            color: #d84315;
+            border: none;
+            padding: 8px 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            text-decoration: none;
+            font-size: 0.9rem;
+        }
+        .btn-logout:hover { background: #ffe082; }
+
+        /* --- ANA IZGARA --- */
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            grid-template-rows: 1fr 1fr;
+            gap: 30px;
+            width: 90%;
+            max-width: 1200px;
+            height: 75vh; 
+        }
+
+        .card {
+            background: white;
+            border-radius: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05); 
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            border: 2px solid transparent;
+        }
+
+        .card:hover { transform: translateY(-5px); box-shadow: 0 15px 40px rgba(0,0,0,0.1); }
+
+        .card-icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+        }
+
+        .card-title { font-size: 1.8rem; font-weight: bold; margin: 0; color: #333; }
+        .card-desc { color: #777; font-size: 1rem; margin-top: 10px; }
+        .card-btn { margin-top: 20px; padding: 10px 20px; border-radius: 10px; text-align: center; font-weight: bold; width: fit-content; transition: 0.3s; }
+
+        /* Renkler */
+        .card-analiz { border-color: #e3f2fd; } .card-analiz:hover { border-color: #2196f3; } .card-analiz .card-icon { background-color: #e3f2fd; color: #1976d2; } .card-analiz .card-btn { background-color: #2196f3; color: white; }
+        .card-hareket { border-color: #e8f5e9; } .card-hareket:hover { border-color: #4caf50; } .card-hareket .card-icon { background-color: #e8f5e9; color: #388e3c; } .card-hareket .card-btn { background-color: #4caf50; color: white; }
+        .card-makale { border-color: #e0f7fa; } .card-makale:hover { border-color: #00bcd4; } .card-makale .card-icon { background-color: #e0f7fa; color: #0097a7; } .card-makale .card-btn { background-color: #00bcd4; color: white; }
+        .card-doktor { border-color: #e8eaf6; } .card-doktor:hover { border-color: #3f51b5; } .card-doktor .card-icon { background-color: #e8eaf6; color: #303f9f; } .card-doktor .card-btn { background-color: #3f51b5; color: white; }
+
+        @keyframes sayfaAcilis {
+        from { opacity: 0; } 
+        to { opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-heart-pulse" style="color: #2196f3;"></i>
+            CarePhy Asistan
+        </div>
+
+        <div class="user-area">
+            <div class="notification-wrapper" onclick="bildirimleriAc()">
+                <i class="fa-regular fa-bell bell-icon"></i>
+                <span class="badge-count" id="bildirimSayisi">0</span>
+                
+                <div class="notification-dropdown" id="bildirimKutusu">
+                    <h4><i class="fa-solid fa-user-doctor"></i> Doktor Cevapları</h4>
+                    <div id="bildirimListesi">
+                        <p style="text-align: center; color: #999;">Henüz yeni mesaj yok.</p>
+                    </div>
+                </div>
+            </div>
+
+            <span style="font-weight: 600; color: #333;" id="kullaniciAdiDisplay">Hoşgeldin...</span>
+            <a href="giris.html" class="btn-logout">
+                <i class="fa-solid fa-right-from-bracket"></i> Çıkış
+            </a>
+        </div>
+    </div>
+
+    <div class="dashboard-grid">
+        <div class="card card-analiz" onclick="sayfaGit('bolge_secimi.html')">
+            <div><div class="card-icon"><i class="fa-solid fa-wand-magic-sparkles"></i></div><h2 class="card-title">AI Analiz & Öneri</h2><p class="card-desc">Yapay zeka ağrılı bölgenizi tespit eder ve size özel tedavi planı oluşturur.</p></div>
+            <div class="card-btn">Analizi Başlat <i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+
+        <div class="card card-hareket" onclick="sayfaGit('egzersizler.html')">
+            <div><div class="card-icon"><i class="fa-solid fa-person-running"></i></div><h2 class="card-title">Egzersizler</h2><p class="card-desc">Bel, boyun ve omuz ağrıları için hazırlanmış 100+ hareket kütüphanesi.</p></div>
+            <div class="card-btn">Listeyi İncele <i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+
+      <div class="card card-makale" onclick="sayfaGit('makaleler.html')">
+    <div>
+        <div class="card-icon"><i class="fa-regular fa-newspaper"></i></div>
+        <h2 class="card-title">Sağlık Rehberi</h2>
+        <p class="card-desc">Fizik tedavi hakkında uzman yazıları ve ipuçları.</p>
+    </div>
+    <div class="card-btn">Okumaya Başla <i class="fa-solid fa-arrow-right"></i></div>
+     </div>
+
+        <div class="card card-doktor" onclick="sayfaGit('doktor.html')">
+            <div><div class="card-icon"><i class="fa-solid fa-user-doctor"></i></div><h2 class="card-title">Uzman Desteği</h2><p class="card-desc">Sonuçlarınızı bir uzmanla paylaşın ve online randevu alın.</p></div>
+            <div class="card-btn">Doktora Yaz <i class="fa-solid fa-arrow-right"></i></div>
+        </div>
+    </div>
+
+    <script>
+        const fs = require('fs');
+        const path = require('path');
+
+        // Kullanıcı Adını Al
+        const aktifKullanici = localStorage.getItem('aktifKullaniciAdi');
+        if(aktifKullanici) {
+            document.getElementById('kullaniciAdiDisplay').innerText = "Merhaba, " + aktifKullanici.charAt(0).toUpperCase() + aktifKullanici.slice(1);
+        }
+
+        // BİLDİRİMLERİ KONTROL ET
+        const sohbetDosyasi = path.join(__dirname, '../json/sohbet_gecmisi.json');
+
+        function bildirimleriKontrolEt() {
+            if (fs.existsSync(sohbetDosyasi)) {
+                try {
+                    const veri = fs.readFileSync(sohbetDosyasi, 'utf8');
+                    const mesajlar = JSON.parse(veri);
+
+                    // Bu kullanıcıya ait, doktordan gelen ('giden' yönü admin demekti) mesajları bul
+                    const doktorMesajlari = mesajlar.filter(m => m.kisi === aktifKullanici && m.yon === 'giden');
+                    
+                    // Son 5 mesajı al (Ters çevir ki en yenisi en üstte olsun)
+                    const sonMesajlar = doktorMesajlari.reverse().slice(0, 5);
+
+                    if (sonMesajlar.length > 0) {
+                        // Kırmızı noktayı göster
+                        const badge = document.getElementById('bildirimSayisi');
+                        badge.style.display = 'block';
+                        badge.innerText = sonMesajlar.length;
+
+                        let html = '';
+                        sonMesajlar.forEach(msg => {
+                            // Mesaj içeriğindeki tırnak işaretlerini temizle ki hata vermesin
+                            const temizIcerik = msg.icerik.replace(/'/g, ""); 
+                            
+                            html += `
+                                <div class="notif-item" onclick="sohbeteGit('${msg.mesajId}', '${msg.kisi}')" style="cursor:pointer;">
+                                    <div class="notif-text"><b>Doktor:</b> ${msg.icerik}</div>
+                                    <span class="notif-date">${msg.tarih}</span>
+                                </div>
+                            `;
+                        });
+                        document.getElementById('bildirimListesi').innerHTML = html;
+                    }
+                } catch (e) {
+                    console.log("Bildirim okuma hatası", e);
+                }
+            }
+        }
+
+        // --- ZİLE BASINCA SAYIYI SIFIRLA ---
+        let menuAcik = false;
+        function bildirimleriAc() {
+            const kutu = document.getElementById('bildirimKutusu');
+            const badge = document.getElementById('bildirimSayisi');
+            
+            menuAcik = !menuAcik;
+            kutu.style.display = menuAcik ? 'block' : 'none';
+
+            // Eğer kutu açıldıysa kırmızı bildirim sayısını gizle (Sanki okundu gibi)
+            if (menuAcik) {
+                badge.style.display = 'none';
+            }
+        }
+
+        // --- SOHBETE GİT (HASTA İÇİN) ---
+        function sohbeteGit(mesajId, kisiAdi) {
+            // Hangi mesaj için konuşulacağını hafızaya at
+            localStorage.setItem('chat_mesaj_id', mesajId);
+            localStorage.setItem('chat_hedef_kisi', kisiAdi); // Kendi adımızı kaydediyoruz ki chat sayfası bilsin
+
+            // Hastanın sohbet sayfasına yönlendir
+            window.location.href = 'chat_hasta.html';
+        }
+
+        // Sayfa yönlendirme
+        function sayfaGit(url) { window.location.href = url; }
+
+        // Sayfa açıldığında bildirimleri yükle
+        bildirimleriKontrolEt();
+
+        // Her yerde tıklayınca menüyü kapat (opsiyonel UX iyileştirmesi)
+        document.addEventListener('click', function(event) {
+            const wrapper = document.querySelector('.notification-wrapper');
+            if (!wrapper.contains(event.target)) {
+                document.getElementById('bildirimKutusu').style.display = 'none';
+                menuAcik = false;
+            }
+        });
+
+    </script>
+</body>
+</html>

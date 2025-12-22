@@ -1,0 +1,112 @@
+[
+    {
+        "id": 1,
+        "ad": "Prof. Dr. Ahmet Yılmaz",
+        "uzmanlik": "Fizik Tedavi ve Rehabilitasyon",
+        "resim": "ahmet yılmaz.jpg",
+        "konu": "Bel Ağrısı",
+        "baslik": "Bel Fıtığında Ameliyat Şart mı?",
+        "icerik": "Bel fıtığı teşhisi konulan hastaların %90'ı ameliyatsız yöntemlerle iyileşebilir. Özellikle yüzme ve yürüyüş, omurga çevresindeki kasları güçlendirerek fıtığın sinire yaptığı baskıyı azaltır.",
+        "link": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2907819/"
+    },
+    {
+        "id": 2,
+        "ad": "Op. Dr. Ayşe Kaya",
+        "uzmanlik": "Ortopedi Uzmanı",
+        "resim": "ayşe kaya.jpg",
+        "konu": "Boyun Ağrısı",
+        "baslik": "Teknoloji Boynu (Text Neck) Nedir?",
+        "icerik": "Günde 4 saatten fazla telefon ekranına bakmak, boyun omurlarına 27 kg fazladan yük bindirir. Bu durum zamanla boyun düzleşmesine ve kronik ağrılara yol açar.",
+        "link": "https://totbidderlemedergisi.org/uploads/pdf_481.pdf"
+    },
+    {
+        "id": 3,
+        "ad": "Uzm. Dr. Mehmet Demir",
+        "uzmanlik": "Spor Hekimi",
+        "resim": "mehmet demir.jpg",
+        "konu": "Diz Ağrısı",
+        "baslik": "Menisküs Yırtığı ve Egzersiz",
+        "icerik": "Diz ağrılarında istirahat etmek bazen yanlıştır. Hareketsizlik diz çevresindeki kasları zayıflatır ve yükün doğrudan ekleme binmesine neden olur.",
+        "link": "https://dergipark.org.tr/en/download/article-file/728110"
+    },
+    {
+        "id": 4,
+        "ad": "Doç. Dr. Fatma Çelik",
+        "uzmanlik": "Romatolog",
+        "resim": "fatma çelik.jpg",
+        "konu": "Omuz Ağrısı",
+        "baslik": "Donuk Omuz Sendromu",
+        "icerik": "Omuz hareketlerinizde kısıtlanma ve gece artan ağrılarınız varsa donuk omuz riski altındasınız. Erken dönemde başlanan fizik tedavi ile omuz kapsülünün yapışması engellenebilir.",
+        "link": "https://www.ncbi.nlm.nih.gov/books/NBK554693/"
+    },
+    {
+        "id": 5,
+        "ad": "Dr. Ali Vural",
+        "uzmanlik": "Fizyoterapist",
+        "resim": "ali vural.jpg",
+        "konu": "Sırt Ağrısı",
+        "baslik": "Ofis Çalışanları İçin Ergonomi",
+        "icerik": "Sırt ağrısının en büyük nedeni ofiste yanlış sandalye seçimi ve monitör yüksekliğidir. Ekranınızın üst kenarı göz hizasında olmalı ve ayaklarınız yere tam basmalıdır.",
+        "link": "https://www.turkiyeklinikleri.com/article/tr-kronik-bel-agrisi-60046.html"
+    },
+    {
+        "id": 6,
+        "ad": "Prof. Dr. Zeynep Arslan",
+        "uzmanlik": "Algoloji (Ağrı) Uzmanı",
+        "resim": "zeynep arslan.jpg",
+        "konu": "Bel Ağrısı",
+        "baslik": "Yanlış Yatak Seçimi ve Bel Ağrısı",
+        "icerik": "Sabahları bel ağrısı ile uyanıyorsanız suçlusu yatağınız olabilir. Çok sert yataklar omurganın doğal kıvrımını bozar, çok yumuşak yataklar ise gömülmeye neden olur.",
+        "link": "https://journalofsportsmedicine.org/full-text/116/tur"
+    },
+    {
+        "id": 7,
+        "ad": "Op. Dr. Can Yıldız",
+        "uzmanlik": "Ortopedi",
+        "resim": "can yıldız.jpg",
+        "konu": "Diz Ağrısı",
+        "baslik": "Kireçlenme (Artroz) Kader Değil",
+        "icerik": "Diz kireçlenmesi yaşlılık hastalığı olarak bilinse de kilo problemi olan gençlerde de sık görülür. Verilen her 1 kilo, dizlere binen yükü 4 kilo azaltır.",
+        "link": "https://dralpergokce.com/2016/08/23/diz-agrilari/"
+    },
+    {
+        "id": 8,
+        "ad": "Uzm. Dr. Elif Koç",
+        "uzmanlik": "Fizik Tedavi",
+        "resim": "elif koç.jpg",
+        "konu": "Boyun Ağrısı",
+        "baslik": "Doğru Yastık Nasıl Olmalı?",
+        "icerik": "Yastığınız boyun boşluğunu tam doldurmalıdır. Yan yatarken omurganız yere paralel kalmalı. Çok yüksek yastıklar boyun kaslarını gerer.",
+        "link": "https://dergipark.org.tr/tr/pub/ered/issue/82699/1327626"
+    },
+    {
+        "id": 9,
+        "ad": "Dr. Burak Şahin",
+        "uzmanlik": "Kayropraktik Uzmanı",
+        "resim": "burak şahin.jpg",
+        "konu": "Sırt Ağrısı",
+        "baslik": "Skolyoz ve Duruş Bozukluğu",
+        "icerik": "Sırtın bir tarafında daha fazla kas gerginliği hissediyorsanız hafif dereceli bir skolyozunuz olabilir. Çanta tek omuzda taşınmamalıdır.",
+        "link": "https://www.ncbi.nlm.nih.gov/books/NBK538173/"
+    },
+    {
+        "id": 10,
+        "ad": "Doç. Dr. Selin Aksoy",
+        "uzmanlik": "Fizik Tedavi",
+        "resim": "selin aksoy.png",
+        "konu": "Omuz Ağrısı",
+        "baslik": "Omuz Sıkışma Sendromu",
+        "icerik": "Kolunuzu yukarı kaldırırken belli bir açıda keskin bir acı hissediyorsanız, omuz kaslarınız kemik arasında sıkışıyor olabilir.",
+        "link": "https://dergipark.org.tr/tr/download/article-file/767479"
+    },
+    {
+        "id": 1765895975065,
+        "ad": "Prof Dr. Emine Nur",
+        "uzmanlik": "Fizyoterapist",
+        "resim": "emine nur.jpg",
+        "konu": "Diz Ağrısı",
+        "baslik": "Futbolcular için Tavsiyeler",
+        "icerik": "Futbol, ani hızlanmalar, yön değiştirmeler ve temas içeren yapısı nedeniyle kas-iskelet sistemi sakatlıklarına açık bir spordur. Klinik pratiğimde en sık karşılaştığım sorunlar; hamstring zorlanmaları, diz bağ yaralanmaları ve ayak bileği burkulmalarıdır. Bu nedenle futbolcuların yalnızca sakatlık sonrası değil, sakatlık oluşmadan önce de fizik tedavi prensiplerini uygulaması büyük önem taşır.",
+        "link": "https://tipfakultesiklinikleri.aydin.edu.tr/wp-content/uploads/2022/01/tfk_v04i3002.pdf"
+    }
+]

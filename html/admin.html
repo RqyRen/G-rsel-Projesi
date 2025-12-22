@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy - Yönetici Paneli</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0f172a; 
+            color: #e2e8f0;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- ÜST BAR ADMİN EKRANI --- */
+        .navbar {
+            width: 90%;
+            max-width: 1200px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 40px;
+            border-bottom: 1px solid #334155;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #f59e0b;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-logout {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-logout:hover { background: #dc2626; }
+
+        /* --- ANA KONTEYNIR (FLEXBOX) --- */
+        .grid-container {
+            display: flex;             
+            flex-wrap: wrap;           /* Sığmazsa alta geçsin */
+            justify-content: center;   /* Hepsini  ortalayan kod */
+            gap: 40px;
+            width: 90%;                /* Mobilde taşmasın diye %90 */
+            max-width: 1000px;
+        }
+
+        /* --- KART TASARIMI --- */
+        .card {
+            background-color: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            height: 300px;
+            
+            /* Genişlik Ayarı: flexbox için sabit veya esnek genişlik */
+            width: 300px;              /* hepsi eşit genişlikte olsun için kod */
+            flex-grow: 1;              /* boşluk kalırsa hafif büyümesini sağlıyor */
+            max-width: 400px;          /* çok da devasa olmasın */
+
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .card:hover {
+            transform: translateY(-10px);
+            border-color: #f59e0b;
+            box-shadow: 0 20px 50px rgba(245, 158, 11, 0.15);
+        }
+
+        /* İKON RENGİ CSS'TEN GELİYOR */
+        .card-icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: #94a3b8; /* Varsayılan Gri */
+            transition: 0.3s;
+        }
+
+        .card:hover .card-icon {
+            color: #f59e0b; /* Hover olunca hepsi Turuncu */
+            transform: scale(1.1);
+        }
+
+        .card h2 {
+            font-size: 2rem;
+            margin: 10px 0;
+            color: white;
+        }
+
+        .card p {
+            color: #94a3b8;
+            font-size: 1.1rem;
+        }
+
+        .badge {
+            background: #f59e0b;
+            color: #0f172a;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            display: inline-block;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="navbar">
+        <div class="logo">
+            <i class="fa-solid fa-user-doctor"></i> ADMIN/DOKTOR PANELİ
+        </div>
+        <a href="giris.html" class="btn-logout">
+            <i class="fa-solid fa-power-off"></i> Çıkış Yap
+        </a>
+    </div>
+
+    <div class="grid-container">
+
+        <div class="card" onclick="window.location.href='hastalar.html'">
+            <i class="fa-solid fa-users card-icon"></i>
+            <h2>Hastalar & Mesajlar</h2>
+            <p>Gelen kutusunu kontrol et ve hastalarla iletişime geç.</p>
+            <div class="badge" id="kullaniciSayisi">Yükleniyor...</div>
+        </div>
+
+        <div class="card" onclick="window.location.href='egzersizler_yonetim.html'">
+            <i class="fa-solid fa-dumbbell card-icon"></i>
+            <h2>Egzersiz Kütüphanesi</h2>
+            <p>Sistemdeki hareketleri güncelle, yeni hareketler ekle veya sil.</p>
+            <div class="badge">Veritabanı Yönetimi</div>
+        </div>
+
+        <div class="card" onclick="window.location.href='makale_ekle.html'">
+            <i class="fa-solid fa-pen-to-square card-icon"></i>
+            <h2>Makale Ekle</h2>
+            <p>Sisteme yeni bir sağlık makalesi veya doktor tavsiyesi ekleyin.</p>
+            <div class="badge">İçerik Yönetimi</div>
+        </div>
+
+    </div>
+
+    <script>
+        const fs = require('fs');
+        const path = require('path');
+
+        const dosyaYolu = path.join(__dirname, '../json/kullanicilar.json');
+
+        if (fs.existsSync(dosyaYolu)) {
+            try {
+                const veri = fs.readFileSync(dosyaYolu, 'utf8');
+                const kullanicilar = JSON.parse(veri);
+                document.getElementById('kullaniciSayisi').innerText = kullanicilar.length + " Kayıtlı Hasta";
+            } catch (err) {
+                document.getElementById('kullaniciSayisi').innerText = "Veri Hatası";
+            }
+        } else {
+            document.getElementById('kullaniciSayisi').innerText = "0 Hasta";
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f4f8; /* Kullanıcı için açık renk tema */
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+
+        .chat-box {
+            background-color: white;
+            width: 500px;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h2 {
+            color: #0d47a1;
+            margin: 0;
+            font-size: 1.8rem;
+        }
+
+        .header p { color: #64748b; margin-top: 5px; }
+
+        .form-group { margin-bottom: 20px; }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            color: #334155;
+            font-weight: 600;
+        }
+
+        input, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 10px;
+            font-family: 'Segoe UI', sans-serif;
+            font-size: 1rem;
+            color: #333;
+            box-sizing: border-box; /* Taşmayı önler */
+            background-color: #f8fafc;
+            transition: 0.3s;
+        }
+
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: #2196f3;
+            background-color: white;
+            box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.1);
+        }
+
+        textarea {
+            height: 120px;
+            resize: none;
+        }
+
+        .btn-send {
+            width: 100%;
+            padding: 15px;
+            background-color: #2196f3;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn-send:hover { background-color: #1976d2; transform: translateY(-2px); }
+
+        .btn-back {
+            display: block;
+            text-align: center;
+            margin-top: 15px;
+            color: #64748b;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .btn-back:hover { color: #333; }
+
+        .success-msg {
+            color: #10b981;
+            text-align: center;
+            margin-top: 15px;
+            display: none;
+            font-weight: bold;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="chat-box">
+        <div class="header">
+            <h2><i class="fa-solid fa-user-doctor"></i> Uzmana Danış</h2>
+            <p>Sorularınızı yazın, uzmanlarımız incelesin.</p>
+        </div>
+
+        <div class="form-group">
+            <label>Konu Başlığı</label>
+            <input type="text" id="konu" placeholder="Örn: Bel Ağrım Hakkında">
+        </div>
+
+        <div class="form-group">
+            <label>Mesajınız</label>
+            <textarea id="mesaj" placeholder="Şikayetinizi detaylıca anlatın..."></textarea>
+        </div>
+
+        <button class="btn-send" onclick="mesajGonder()">
+            <i class="fa-regular fa-paper-plane"></i> Gönder
+        </button>
+
+        <p class="success-msg" id="basariMesaji">Mesajınız iletildi! Yönlendiriliyorsunuz...</p>
+
+        <a href="secim.html" class="btn-back">İptal ve Geri Dön</a>
+    </div>
+
+    <script>
+        const fs = require('fs');
+        const path = require('path');
+
+        // Kullanıcının kim olduğunu LocalStorage'dan alıyoruz
+        // Eğer isim yoksa 'Misafir' yazar
+        const gonderenKisi = localStorage.getItem('aktifKullaniciAdi') || 'Misafir Kullanıcı';
+        const dosyaYolu = path.join(__dirname, '../json/mesajlar.json');
+
+        function mesajGonder() {
+            const konu = document.getElementById('konu').value.trim();
+            const mesaj = document.getElementById('mesaj').value.trim();
+            const basariKutusu = document.getElementById('basariMesaji');
+
+            if (!konu || !mesaj) {
+                alert("Lütfen konu ve mesaj alanlarını doldurun.");
+                return;
+            }
+
+            // Yeni Mesaj Objesi
+            const yeniMesaj = {
+                id: Date.now(), // <-- yeni eklenen kısım (Benzersiz Kimlik)
+                gonderen: gonderenKisi,
+                konu: konu,
+                mesaj: mesaj,
+                tarih: new Date().toLocaleDateString('tr-TR') // Bugünün tarihi (Örn: 14.12.2025)
+            };
+
+            let mevcutMesajlar = [];
+
+            try {
+                // 1. Dosya var mı bak, varsa oku
+                if (fs.existsSync(dosyaYolu)) {
+                    const veri = fs.readFileSync(dosyaYolu, 'utf8');
+                    mevcutMesajlar = JSON.parse(veri);
+                }
+
+                // 2. Yeni mesajı listeye ekle
+                mevcutMesajlar.push(yeniMesaj);
+
+                // 3. Dosyayı tekrar kaydet
+                fs.writeFileSync(dosyaYolu, JSON.stringify(mevcutMesajlar, null, 4));
+
+                // 4. Başarılı olduysa tepki ver
+                basariKutusu.style.display = 'block';
+                
+                // 1.5 saniye sonra ana menüye at
+                setTimeout(() => {
+                    window.location.href = 'secim.html';
+                }, 1500);
+
+            } catch (err) {
+                console.log(err);
+                alert("Mesaj gönderilirken bir hata oluştu!");
+            }
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,34 @@
+[
+    {
+        "kadi": "adminolesko",
+        "sifre": "123456"
+    },
+    {
+        "kadi": "yusuf",
+        "sifre": "123456",
+        "ad": "yusuf",
+        "soyad": "ünlü",
+        "email": "oyungbi@gmail.com"
+    },
+    {
+        "kadi": "ereniko",
+        "sifre": "123456",
+        "ad": "eren efe",
+        "soyad": "Saraçoğlu",
+        "email": "zumborcov@gmail.com"
+    },
+    {
+        "kadi": "ali",
+        "sifre": "123456",
+        "ad": "ali",
+        "soyad": "veli",
+        "email": "aliveli@gmail.com"
+    },
+    {
+        "kadi": "özgür378",
+        "sifre": "123456",
+        "ad": "Özgür",
+        "soyad": "Ünlü",
+        "email": "özgürünlü@gmail.com"
+    }
+]

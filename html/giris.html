@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy</title>
+    <style>
+        body {
+            /* --- RESİM YOLU GÜNCELLENDİ --- */
+            background-image: url('../images/logo1.jpg'); 
+            
+            background-size: cover;  
+            background-position: center; 
+            background-repeat: no-repeat; 
+
+            color: white;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+        }
+
+        /* --- Şeffaf ve Buzlu Cam Efektli Kutusu --- */
+        .login-box {
+            background-color: rgba(30, 30, 47, 0.85); /* az görünürlük ekleme için */
+            
+            width: 45%;           
+            min-width: 350px;     
+            max-width: 700px;     
+            
+            padding: 50px 40px;   
+            border-radius: 20px;
+            box-shadow: 0 0 40px rgba(0, 0, 0, 0.6); 
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1); 
+            transition: all 0.3s ease;
+            backdrop-filter: blur(8px); /* Arkadaki logoyu hafif blurlamaya yarıyor */
+        }
+
+        h2 { 
+            margin-bottom: 30px; 
+            color: #00e5ff; 
+            font-size: 2rem;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.5); 
+        }
+        
+        input {
+            width: 100%;
+            padding: 15px;
+            margin: 8px 0;
+            background: rgba(42, 42, 64, 0.8); 
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input:focus { 
+            outline: none; 
+            border-color: #00e5ff; 
+            background-color: rgba(50, 50, 74, 1);
+            transform: scale(1.02);
+        }
+        
+        #kayit-detaylari {
+            display: none;
+            margin-top: 10px;
+            background-color: rgba(37, 37, 56, 0.5); 
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px dashed rgba(255, 255, 255, 0.2);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            margin-top: 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 1.1rem;
+            transition: 0.3s;
+            text-transform: uppercase;
+        }
+
+        .btn-giris { background-color: #00e5ff; color: #000; box-shadow: 0 4px 15px rgba(0, 229, 255, 0.3); }
+        .btn-giris:hover { background-color: #00b8cc; transform: translateY(-2px); }
+        
+        .btn-kayit { background-color: transparent; color: #ccc; border: 2px solid rgba(255, 255, 255, 0.3); margin-top: 10px; }
+        .btn-kayit:hover { color: white; border-color: white; background-color: rgba(255,255,255,0.1); }
+
+        .error { color: #ff4444; font-size: 1rem; margin-top: 15px; display: none; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.5);}
+        .success { color: #00ff88; font-size: 1rem; margin-top: 15px; display: none; font-weight: bold; text-shadow: 0 1px 2px rgba(0,0,0,0.5);}
+
+        /* --- GEÇİŞ EFEKTİ PERDESİ --- */
+        #gecis-perdesi {
+            position: fixed;
+            top: 0; 
+            left: 0; 
+            width: 100%; 
+            height: 100%;
+            background-color: #f0f4f8; /* Ana menünün arka plan rengi */
+            opacity: 0; 
+            pointer-events: none; 
+            z-index: 9999; 
+            transition: opacity 1.5s ease-in-out; 
+        }
+
+        .perdeyi-indir {
+            opacity: 1 !important;
+            pointer-events: all !important;
+        }
+    </style>
+</head>
+<body>
+    <div id="gecis-perdesi"></div>
+<a href="admin_giris.html" style="position: fixed; top: 20px; left: 20px; opacity: 0.5; font-size: 2rem; text-decoration: none; z-index: 1000; cursor: pointer;">
+    👨‍⚕️
+</a> 
+    <div class="login-box">
+        <h2 id="baslik">GİRİŞ YAP</h2>
+        <input type="text" id="kadi" placeholder="Kullanıcı Adı">
+        <input type="password" id="sifre" placeholder="Şifre">
+        
+        <div id="kayit-detaylari">
+            <p style="color: #ccc; margin-bottom: 10px; font-size: 0.9rem;">Kişisel Bilgileriniz</p>
+            <input type="text" id="ad" placeholder="Adınız">
+            <input type="text" id="soyad" placeholder="Soyadınız">
+            <input type="email" id="email" placeholder="E-posta Adresi">
+        </div>
+
+        <button class="btn btn-giris" onclick="islemYap()" id="anaButon">Giriş Yap</button>
+        <button class="btn btn-kayit" onclick="modDegistir()" id="altButon">Kayıt Ol</button>
+
+        <p class="error" id="hataMesaji"></p>
+        <p class="success" id="basariMesaji"></p>
+    </div>
+
+  <script>
+        const fs = require('fs');
+        const path = require('path');
+
+        let kayitModu = false;
+        const dosyaYolu = path.join(__dirname, '../json/kullanicilar.json');
+
+        function modDegistir() {
+            kayitModu = !kayitModu;
+            
+            const baslik = document.getElementById('baslik');
+            const anaButon = document.getElementById('anaButon');
+            const altButon = document.getElementById('altButon');
+            const detayKutusu = document.getElementById('kayit-detaylari');
+            
+            document.getElementById('hataMesaji').style.display = 'none';
+            document.getElementById('basariMesaji').style.display = 'none';
+
+            if (kayitModu) {
+                baslik.innerText = "YENİ ÜYELİK";
+                anaButon.innerText = "Kayıt İşlemini Tamamla";
+                altButon.innerText = "Giriş Ekranına Dön";
+                anaButon.style.backgroundColor = "#ff0055"; 
+                anaButon.style.boxShadow = "0 4px 15px rgba(255, 0, 85, 0.4)";
+                anaButon.style.color = "white";
+                detayKutusu.style.display = 'block';
+            } else {
+                baslik.innerText = "GİRİŞ YAP";
+                anaButon.innerText = "Giriş Yap";
+                altButon.innerText = "Hesap Oluştur";
+                anaButon.style.backgroundColor = "#00e5ff";
+                anaButon.style.boxShadow = "0 4px 15px rgba(0, 229, 255, 0.3)";
+                detayKutusu.style.display = 'none';
+            }
+        }
+
+        function islemYap() {
+            const kadi = document.getElementById('kadi').value.trim();
+            const sifre = document.getElementById('sifre').value.trim();
+            const ad = document.getElementById('ad').value.trim();
+            const soyad = document.getElementById('soyad').value.trim();
+            const email = document.getElementById('email').value.trim();
+
+            const hataMsg = document.getElementById('hataMesaji');
+            const basariMsg = document.getElementById('basariMesaji');
+
+            if (!kadi || !sifre) {
+                goster(hataMsg, "Kullanıcı adı ve şifre zorunludur!");
+                return;
+            }
+
+            // GÜVENLİK KONTROLLERİ (Sadece Kayıt Modunda)
+            if (kayitModu) {
+                if (!ad || !soyad || !email) {
+                    goster(hataMsg, "Lütfen tüm kişisel bilgileri doldurun.");
+                    return;
+                }
+                if (kadi.length < 8) {
+                    goster(hataMsg, "Kullanıcı adı en az 8 karakter olmalıdır!");
+                    return;
+                }
+                if (sifre.length < 6) {
+                    goster(hataMsg, "Şifre en az 6 karakter olmalıdır!");
+                    return;
+                }
+                if (!email.endsWith('@gmail.com')) {
+                    goster(hataMsg, "Sadece @gmail.com uzantılı adresler kabul edilmektedir!");
+                    return;
+                }
+            }
+
+            let kullanicilar = [];
+            try {
+                if (fs.existsSync(dosyaYolu)) {
+                    const veri = fs.readFileSync(dosyaYolu, 'utf8');
+                    kullanicilar = JSON.parse(veri);
+                }
+            } catch (err) {
+                goster(hataMsg, "Veritabanı okuma hatası!");
+                return;
+            }
+
+            if (kayitModu) {
+                // KAYIT
+                const varMi = kullanicilar.find(u => u.kadi === kadi);
+                if (varMi) {
+                    goster(hataMsg, "Bu kullanıcı adı zaten alınmış!");
+                } else {
+                    kullanicilar.push({ kadi, sifre, ad, soyad, email });
+                    fs.writeFileSync(dosyaYolu, JSON.stringify(kullanicilar, null, 4));
+                    goster(basariMsg, "Kayıt Başarılı! Yönlendiriliyorsunuz...");
+                    setTimeout(() => { modDegistir(); }, 1500);
+                }
+            } else {
+                // GİRİŞ
+                const kullanici = kullanicilar.find(u => u.kadi === kadi && u.sifre === sifre);
+                
+                if (kullanici) {
+                    localStorage.setItem('aktifKullaniciAdi', kullanici.ad); 
+                    
+                    
+                    // Animasyon kodu silindi, direkt yönlendir:
+                    window.location.href = 'index.html'; 
+                    
+                } else {
+                    goster(hataMsg, "Kullanıcı adı veya şifre hatalı!");
+                }
+            }
+        }
+
+        function goster(element, mesaj) {
+            document.getElementById('hataMesaji').style.display = 'none';
+            document.getElementById('basariMesaji').style.display = 'none';
+            element.innerText = mesaj;
+            element.style.display = 'block';
+        }
+    </script>
+</body>
+</html>

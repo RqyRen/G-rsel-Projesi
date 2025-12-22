@@ -1,0 +1,44 @@
+[
+    {
+        "mesajId": "1765822028317",
+        "kisi": "ali",
+        "yon": "giden",
+        "icerik": "Tabii ki Ali bey pazar günü saat 15:00 da görüşmek üzere",
+        "tarih": "15.12.2025 21:12:54"
+    },
+    {
+        "mesajId": "1765821981463",
+        "kisi": "ali",
+        "yon": "giden",
+        "icerik": "Evet Ali bey bırakabilir lütfen ilaçlar üzerindeki önerilen miligram kadar alınız iyi günler.",
+        "tarih": "15.12.2025 21:13:25"
+    },
+    {
+        "mesajId": "1765821981463",
+        "kisi": "ali",
+        "yon": "gelen",
+        "icerik": "tamamdır doktor bey iyi günler size de.",
+        "tarih": "15.12.2025 21:48:28"
+    },
+    {
+        "mesajId": "1765897577035",
+        "kisi": "yusuf",
+        "yon": "giden",
+        "icerik": "bi sıkıntısı yoktıur yusuf bey kullanabilirsiniz iyi günler",
+        "tarih": "16.12.2025 18:06:51"
+    },
+    {
+        "mesajId": "1765897577035",
+        "kisi": "yusuf",
+        "yon": "gelen",
+        "icerik": "iyi günler doktor bey sağolun",
+        "tarih": "17.12.2025 23:48:28"
+    },
+    {
+        "mesajId": "1766097265279",
+        "kisi": "ali",
+        "yon": "giden",
+        "icerik": "deneme2",
+        "tarih": "19.12.2025 01:34:43"
+    }
+]

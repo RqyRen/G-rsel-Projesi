@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- HEADER --- */
+        .header {
+            width: 100%;
+            max-width: 1000px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #334155;
+            padding-bottom: 20px;
+        }
+
+        h2 { margin: 0; color: #f59e0b; display: flex; align-items: center; gap: 10px; }
+
+        .btn-back {
+            background: transparent;
+            border: 1px solid #475569;
+            color: #94a3b8;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-decoration: none;
+            transition: 0.3s;
+        }
+        .btn-back:hover { border-color: #f59e0b; color: #f59e0b; }
+
+        /* --- FORM ALANI --- */
+        .form-card {
+            background-color: #1e293b;
+            padding: 20px;
+            border-radius: 15px;
+            width: 100%;
+            max-width: 1000px;
+            margin-bottom: 40px;
+            border: 1px dashed #475569;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        textarea { resize: vertical; height: 80px; }
+
+        .btn-add {
+            grid-column: span 2;
+            padding: 15px;
+            background-color: #22c55e;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 1rem;
+            transition: 0.3s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-add:hover { background-color: #16a34a; }
+
+        /* --- LİSTE ALANI --- */
+        .list-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            width: 100%;
+            max-width: 1000px;
+        }
+
+        .exercise-card {
+            background-color: #1e293b;
+            border-radius: 10px;
+            overflow: hidden;
+            border: 1px solid #334155;
+            transition: 0.3s;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+        }
+        .exercise-card:hover { transform: translateY(-5px); border-color: #f59e0b; }
+
+        /* Resim Alanı */
+        .card-img-area {
+            height: 180px;
+            background-color: #334155;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+        
+        .card-img-area img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .card-img-placeholder {
+            color: #64748b;
+            font-size: 3rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .card-body { padding: 15px; flex: 1; display: flex; flex-direction: column;}
+        .card-title { font-weight: bold; font-size: 1.1rem; color: #fff; margin-bottom: 5px; }
+        .card-cat { font-size: 0.8rem; color: #f59e0b; text-transform: uppercase; font-weight: bold; letter-spacing: 1px; }
+        .card-desc { font-size: 0.9rem; color: #94a3b8; margin-top: 10px; height: 60px; overflow: hidden; text-overflow: ellipsis;}
+
+        .btn-delete {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background-color: rgba(239, 68, 68, 0.9);
+            color: white;
+            border: none;
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 10;
+        }
+        .btn-delete:hover { background-color: #dc2626; }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <h2><i class="fa-solid fa-dumbbell"></i> Egzersiz Kütüphanesi</h2>
+        <a href="admin.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Panele Dön</a>
+    </div>
+
+    <div class="form-card">
+        <h3 style="margin-top: 0; color: #e2e8f0;">Yeni Hareket Ekle</h3>
+        <div class="form-grid">
+            <div>
+                <label style="font-size: 0.9rem; color: #94a3b8;">Hareket Adı (Title)</label>
+                <input type="text" id="yeniAd" placeholder="Örn: Omuz Press">
+            </div>
+            <div>
+                <label style="font-size: 0.9rem; color: #94a3b8;">Bölge (BodyPart)</label>
+                <select id="yeniBolge">
+                    <option value="Shoulders">Omuzlar (Shoulders)</option>
+                    <option value="Chest">Göğüs (Chest)</option>
+                    <option value="Back">Sırt (Back)</option>
+                    <option value="Quadriceps">Bacak (Quadriceps)</option>
+                    <option value="Abs">Karın (Abs)</option>
+                    <option value="Arms">Kollar (Arms)</option>
+                    <option value="Other">Diğer</option>
+                </select>
+            </div>
+            <div>
+                <label style="font-size: 0.9rem; color: #94a3b8;">Görsel Dosya Adı</label>
+                <input type="text" id="yeniResim" placeholder="Örn: omuz_press.jpg (images/ içine atılmalı)">
+            </div>
+            <div>
+                 <label style="font-size: 0.9rem; color: #94a3b8;">Zorluk Seviyesi</label>
+                 <select id="yeniSeviye">
+                    <option value="Beginner">Başlangıç (Beginner)</option>
+                    <option value="Intermediate">Orta (Intermediate)</option>
+                    <option value="Expert">İleri (Expert)</option>
+                </select>
+            </div>
+            <div style="grid-column: span 2;">
+                <label style="font-size: 0.9rem; color: #94a3b8;">Açıklama (Desc)</label>
+                <textarea id="yeniAciklama" placeholder="Hareket açıklaması..."></textarea>
+            </div>
+            
+            <button class="btn-add" onclick="hareketEkle()">
+                <i class="fa-solid fa-plus"></i> Kütüphaneye Kaydet
+            </button>
+        </div>
+    </div>
+
+    <h3 style="width: 100%; max-width: 1000px; color: #94a3b8;" id="listeBaslik">Mevcut Hareketler</h3>
+    <div class="list-container" id="hareketListesi">
+        </div>
+
+    <script>
+        const fs = require('fs');
+        const path = require('path');
+
+        const dosyaYolu = path.join(__dirname, '../json/egzersizler.json');
+
+        function verileriYukle() {
+            const listeKutusu = document.getElementById('hareketListesi');
+            listeKutusu.innerHTML = ""; // Temizle
+
+            if (fs.existsSync(dosyaYolu)) {
+                try {
+                    const veri = fs.readFileSync(dosyaYolu, 'utf8');
+                    const hareketler = JSON.parse(veri);
+
+                    // Başlığa sayıyı yazalım
+                    document.getElementById('listeBaslik').innerText = `Mevcut Hareketler (${hareketler.length})`;
+
+                    // YENİDEN ESKİYE SIRALA (Son eklenen en başta olsun)
+                    // Eğer yeni eklenenlerin ID'si büyükse veya dizinin sonundaysa ters çevirilebilir
+                    
+                    // Listeyi ters çevirip göster ki yeni eklenenler tepede görülsün
+                    const tersListe = [...hareketler].reverse(); 
+
+                    tersListe.forEach((h, index) => {
+                        // Gerçek indexi bulmak için (silme işlemi doğru çalışsın diye)
+                        const gercekIndex = hareketler.length - 1 - index;
+
+                        // Resim kontrolü: 'Image' alanı varsa onu kullan, yoksa ikon göster.
+                        let resimHTML = '';
+                        if (h.Image && h.Image !== "") {
+                            // Resmin gerçekten var olup olmadığını kontrol etmeden direkt yazıyoruz (basitlik için)
+                            // Resimlerin "images" klasöründe olduğunu varsay.
+                            // Eğer tam yol yazıldıysa  onu kullan, değilse başına images/ ekle
+                            let resimYolu = h.Image;
+                            if (!resimYolu.includes('/')) {
+                                resimYolu = '../images/' + resimYolu;
+                            }
+                            resimHTML = `<img src="${resimYolu}" alt="${h.Title}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                                         <div class="card-img-placeholder" style="display:none"><i class="fa-solid fa-image"></i></div>`;
+                        } else {
+                            resimHTML = `<div class="card-img-placeholder">
+                                            <i class="fa-solid fa-dumbbell"></i>
+                                            <span style="font-size:0.8rem">Resim Yok</span>
+                                         </div>`;
+                        }
+
+                        listeKutusu.innerHTML += `
+                        <div class="exercise-card">
+                            <button class="btn-delete" onclick="hareketSil(${gercekIndex})" title="Sil"><i class="fa-solid fa-trash"></i></button>
+                            
+                            <div class="card-img-area">
+                                ${resimHTML}
+                            </div>
+                            
+                            <div class="card-body">
+                                <div class="card-cat">${h.BodyPart || 'Genel'} - ${h.Level || ''}</div>
+                                <div class="card-title">${h.Title}</div>
+                                <div class="card-desc">${h.Desc || 'Açıklama yok.'}</div>
+                            </div>
+                        </div>
+                        `;
+                    });
+                } catch(e) { console.log(e); }
+            }
+        }
+
+        function hareketEkle() {
+            const ad = document.getElementById('yeniAd').value;
+            const bolge = document.getElementById('yeniBolge').value;
+            const resim = document.getElementById('yeniResim').value;
+            const seviye = document.getElementById('yeniSeviye').value;
+            const aciklama = document.getElementById('yeniAciklama').value;
+
+            if(!ad) {
+                alert("Lütfen en azından bir Hareket Adı girin!");
+                return;
+            }
+
+            let hareketler = [];
+            if (fs.existsSync(dosyaYolu)) {
+                try {
+                    hareketler = JSON.parse(fs.readFileSync(dosyaYolu, 'utf8'));
+                } catch (e) {
+                    hareketler = [];
+                }
+            }
+
+            // !!!JSON YAPIsına UYGUN YENİ KAYIT!!!
+            const yeniHareket = {
+                "Unnamed: 0": Date.now(), // ID yerine bunu kullanıyoruz, benzersiz olsun diye zaman damgası
+                "Title": ad,
+                "Desc": aciklama || "Açıklama yok.",
+                "Type": "Strength", // Varsayılan
+                "BodyPart": bolge,
+                "Equipment": "Body Only", // Varsayılan
+                "Level": seviye,
+                "Image": resim // YENİ ÖZELLİK: Resmi buraya kaydediyoruz
+            };
+
+            hareketler.push(yeniHareket);
+
+            fs.writeFileSync(dosyaYolu, JSON.stringify(hareketler, null, 4));
+            
+            // Formu temizle
+            document.getElementById('yeniAd').value = "";
+            document.getElementById('yeniResim').value = "";
+            document.getElementById('yeniAciklama').value = "";
+            
+            alert("Hareket başarıyla eklendi!");
+            verileriYukle(); // Listeyi güncelle
+        }
+
+        function hareketSil(index) {
+            if(confirm("Bu hareketi silmek istediğine emin misin?")) {
+                let hareketler = JSON.parse(fs.readFileSync(dosyaYolu, 'utf8'));
+                hareketler.splice(index, 1); // Listeden çıkart
+                fs.writeFileSync(dosyaYolu, JSON.stringify(hareketler, null, 4));
+                verileriYukle();
+            }
+        }
+
+        // Başlangıçta yükle
+        verileriYukle();
+    </script>
+
+</body>
+</html>

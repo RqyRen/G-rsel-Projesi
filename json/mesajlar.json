@@ -1,0 +1,44 @@
+[
+    {
+        "id": 1765821981463,
+        "gonderen": "ali",
+        "konu": "İlaçların yan etkisi hakkında",
+        "mesaj": "Merhaba doktor bey, geçen hafta önerdiğiniz ilaçlar vücut üzerinde yan etki bırakabilir mi acaba?",
+        "tarih": "15.12.2025"
+    },
+    {
+        "id": 1765822028317,
+        "gonderen": "ali",
+        "konu": "Cumartesi randevusu",
+        "mesaj": "Doktor bey birde cumartesi olacak olan randevumuzu pazar gününe aktarabiliyor muyum acaba?",
+        "tarih": "15.12.2025"
+    },
+    {
+        "id": 1765834786990,
+        "gonderen": "ali",
+        "konu": "konu",
+        "mesaj": "merhaba doktor nbey",
+        "tarih": "16.12.2025"
+    },
+    {
+        "id": 1765896662786,
+        "gonderen": "ali",
+        "konu": "program hakkında",
+        "mesaj": "doktor bey bu uygulama üzerindeki hareketlerden hangilerini önerirsiniz bel bölgesindeki her hareket benim için ideal midir?",
+        "tarih": "16.12.2025"
+    },
+    {
+        "id": 1765897577035,
+        "gonderen": "yusuf",
+        "konu": "Ayak bileği makalesi",
+        "mesaj": "Merhaba doktor bey bugün makaleler kısmına eklediğiniz emine nurun makalesini gördüm onun da ayak bileği için önerdiği yağları benim kullanmamım sakıncası var mı acaba?",
+        "tarih": "16.12.2025"
+    },
+    {
+        "id": 1766097265279,
+        "gonderen": "ali",
+        "konu": "doktor",
+        "mesaj": "deneme",
+        "tarih": "19.12.2025"
+    }
+]

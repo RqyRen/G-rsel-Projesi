@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy - Akıllı Analiz</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f4f8;
+            font-family: 'Segoe UI', sans-serif;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+            height: 100vh; margin: 0;
+        }
+
+        /* --- ANA KONTEYNER --- */
+        .ai-container {
+            background: white; width: 90%; max-width: 600px; padding: 40px;
+            border-radius: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.1);
+            text-align: center; position: relative; transition: 0.3s;
+        }
+
+        .ai-icon {
+            font-size: 4rem; color: #2196f3; margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float { 0% { transform: translateY(0px); } 50% { transform: translateY(-10px); } 100% { transform: translateY(0px); } }
+
+        h2 { color: #333; margin-bottom: 10px; }
+        p { color: #64748b; margin-bottom: 30px; }
+
+        textarea {
+            width: 100%; height: 120px; padding: 15px; border: 2px solid #e2e8f0;
+            border-radius: 15px; font-family: 'Segoe UI', sans-serif; font-size: 1.1rem;
+            resize: none; box-sizing: border-box; outline: none; transition: 0.3s; background-color: #f8fafc;
+        }
+        textarea:focus { border-color: #2196f3; background-color: white; box-shadow: 0 0 0 4px rgba(33, 150, 243, 0.1); }
+
+        .btn-analyze {
+            background: linear-gradient(135deg, #2196f3, #0d47a1); color: white; border: none; padding: 15px 40px;
+            border-radius: 50px; font-size: 1.2rem; font-weight: bold; cursor: pointer; margin-top: 20px;
+            transition: 0.3s; width: 100%; display: flex; justify-content: center; align-items: center; gap: 10px;
+        }
+        .btn-analyze:hover { transform: scale(1.02); box-shadow: 0 10px 20px rgba(33, 150, 243, 0.3); }
+
+        .btn-back { margin-top: 20px; display: inline-block; color: #94a3b8; text-decoration: none; font-weight: 500; }
+        .btn-back:hover { color: #333; }
+
+        /* --- YÜKLENİYOR EKRANI --- */
+        .loading-overlay {
+            position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(255,255,255,0.95); border-radius: 20px;
+            display: none; flex-direction: column; justify-content: center; align-items: center; z-index: 10;
+        }
+        .spinner { font-size: 3rem; color: #2196f3; animation: spin 1s linear infinite; }
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        /* --- MANUEL SEÇİM ALANI --- */
+        #manuelSecimKutusu { display: none; animation: fadeIn 0.5s ease; }
+        .manual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 20px; }
+        .manual-btn {
+            background: #f1f5f9; border: 2px solid transparent; padding: 15px;
+            border-radius: 12px; cursor: pointer; transition: 0.3s;
+            display: flex; flex-direction: column; align-items: center; gap: 10px; color: #334155;
+        }
+        .manual-btn:hover { border-color: #2196f3; background: #e3f2fd; transform: translateY(-3px); }
+        .manual-btn i { font-size: 1.5rem; color: #2196f3; }
+        .manual-btn span { font-weight: bold; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- YENİ EKLENEN KISIM: DETAY MODALI (POP-UP) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 2000;
+            display: none; justify-content: center; align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white; width: 90%; max-width: 400px;
+            padding: 30px; border-radius: 20px; text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .form-group { margin-bottom: 20px; text-align: left; }
+        label { display: block; font-weight: bold; color: #334155; margin-bottom: 8px; }
+        
+        input[type="number"], input[type="text"] {
+            width: 100%; padding: 12px; border: 1px solid #cbd5e1;
+            border-radius: 10px; font-size: 1rem; box-sizing: border-box; outline: none;
+        }
+        
+        .range-value { font-size: 1.2rem; font-weight: bold; color: #2196f3; float: right;}
+        
+        .btn-continue {
+            background: #22c55e; color: white; border: none; padding: 12px 30px;
+            border-radius: 50px; font-weight: bold; cursor: pointer; width: 100%; font-size: 1rem;
+            transition: 0.3s;
+        }
+        .btn-continue:hover { background: #16a34a; transform: translateY(-2px); }
+
+    </style>
+</head>
+<body>
+
+    <div class="ai-container">
+        
+        <div class="loading-overlay" id="yukleniyorEkrani">
+            <i class="fa-solid fa-gear spinner"></i>
+            <div style="margin-top:15px; font-weight:bold; color:#333;">Yapay Zeka Analiz Ediyor...</div>
+            <div style="color:#666; font-size:0.9rem;">Semptomlarınız taranıyor</div>
+        </div>
+
+        <div id="analizFormu">
+            <div class="ai-icon"><i class="fa-solid fa-robot"></i></div>
+            <h2>Şikayetinizi Anlatın</h2>
+            <p>Ağrınızı detaylıca yazın, AI sizin için en doğru programı bulsun.</p>
+
+            <textarea id="sikayetMetni" placeholder="Örn: Eğilirken belimde şiddetli bir ağrı hissediyorum..."></textarea>
+
+            <button class="btn-analyze" onclick="analizEt()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Analiz Et
+            </button>
+
+            <a href="secim.html" class="btn-back">İptal ve Geri Dön</a>
+        </div>
+
+        <div id="manuelSecimKutusu">
+            <div style="font-size: 3rem; color: #ff9800; margin-bottom: 10px;">
+                <i class="fa-solid fa-face-thinking"></i>
+            </div>
+            <h3 style="margin: 0; color: #333;">Tam Olarak Anlayamadık</h3>
+            <p style="margin-top: 10px; font-size: 0.95rem;">
+                Yapay zeka bölgeyi tam tespit edemedi. Lütfen ağrıyan bölgeyi aşağıdan kendiniz seçin:
+            </p>
+
+            <div class="manual-grid">
+                <div class="manual-btn" onclick="manuelSec('Bel')">
+                    <i class="fa-solid fa-person-walking-with-cane"></i><span>Bel</span>
+                </div>
+                <div class="manual-btn" onclick="manuelSec('Boyun')">
+                    <i class="fa-solid fa-head-side-virus"></i><span>Boyun</span>
+                </div>
+                <div class="manual-btn" onclick="manuelSec('Omuz')">
+                    <i class="fa-solid fa-person-arrow-up-from-line"></i><span>Omuz</span>
+                </div>
+                <div class="manual-btn" onclick="manuelSec('Bacak')">
+                    <i class="fa-solid fa-person-running"></i><span>Bacak / Diz</span>
+                </div>
+            </div>
+
+            <button onclick="tekrarDene()" class="btn-back" style="background:none; border:none; cursor:pointer; font-size:1rem; margin-top:20px;">
+                <i class="fa-solid fa-rotate-left"></i> Tekrar Yaz
+            </button>
+        </div>
+
+    </div>
+
+    <div class="modal-overlay" id="detayModal">
+        <div class="modal-content">
+            <h3 style="color:#0d47a1; margin-top:0;">📋 Kişisel Bilgiler</h3>
+            <p style="color:#64748b; font-size:0.9rem;">Size en uygun hareketleri önerebilmemiz için buna ihtiyacımız var.</p>
+            
+            <div class="form-group">
+                <label>Tespit Edilen Bölge:</label>
+                <input type="text" id="tespitEdilenBolge" disabled style="background:#f1f5f9; color:#64748b; font-weight:bold; border:none;">
+            </div>
+
+            <div class="form-group">
+                <label>Yaşınız:</label>
+                <input type="number" id="yasInput" placeholder="Örn: 25" min="10" max="100">
+            </div>
+
+            <div class="form-group">
+                <label>Ağrı Seviyesi (1-5): <span class="range-value" id="agriDegeri">1</span></label>
+                <input type="range" id="agriInput" min="1" max="5" value="1" style="width:100%; cursor: pointer;" oninput="document.getElementById('agriDegeri').innerText = this.value">
+                <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:#94a3b8; margin-top:5px;">
+                    <span>Hafif</span><span>Çok Şiddetli</span>
+                </div>
+            </div>
+
+            <button class="btn-continue" onclick="hareketlereGit()">Hareketleri Göster <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        let bulunanBolge = "";
+
+        function analizEt() {
+            const metin = document.getElementById('sikayetMetni').value.toLowerCase();
+            const loading = document.getElementById('yukleniyorEkrani');
+            const formDiv = document.getElementById('analizFormu');
+            const manuelDiv = document.getElementById('manuelSecimKutusu');
+
+            if (metin.length < 3) {
+                alert("Lütfen şikayetinizi biraz daha detaylı yazın.");
+                return;
+            }
+
+            loading.style.display = 'flex';
+
+            setTimeout(() => {
+                let tespitEdilenBolge = "";
+
+                if (metin.includes("boyun") || metin.includes("ense") || metin.includes("kafa")) { tespitEdilenBolge = "Boyun"; } 
+                else if (metin.includes("bel") || metin.includes("sırt") || metin.includes("kambur")) { tespitEdilenBolge = "Bel"; }
+                else if (metin.includes("omuz") || metin.includes("kürek") || metin.includes("kol")) { tespitEdilenBolge = "Omuz"; }
+                else if (metin.includes("bacak") || metin.includes("diz") || metin.includes("ayak") || metin.includes("baldır")) { tespitEdilenBolge = "Bacak"; }
+
+                loading.style.display = 'none';
+
+                if (tespitEdilenBolge !== "") {
+                    // --- DEĞİŞEN KISIM: MODAL AÇILIYOR ---
+                    bulunanBolge = tespitEdilenBolge;
+                    document.getElementById('tespitEdilenBolge').value = tespitEdilenBolge;
+                    document.getElementById('detayModal').style.display = 'flex';
+                } else {
+                    formDiv.style.display = 'none';
+                    manuelDiv.style.display = 'block';
+                }
+
+            }, 2000); 
+        }
+
+        // Manuel seçimde de modalı açmak istersek aşayı aç
+        // Eğer manuel seçince de yaş sormak istiyorsan burayı değiştirilecek
+        function manuelSec(bolge) {
+            bulunanBolge = bolge;
+            // manuel seçimde de yaş sorsun kısmı olursa alt satırı aç, window.location satırını sil. bunu düşündüm için bıraktım.
+             document.getElementById('tespitEdilenBolge').value = bolge;
+             document.getElementById('detayModal').style.display = 'flex';
+            
+            // Mevcut hali (Direkt git):
+            localStorage.setItem('secilenBolge', bolge);
+            // Varsayılan yaş ve ağrı atayalım ki filtreleme patlamasın
+            localStorage.setItem('kullaniciYasi', "30"); 
+            localStorage.setItem('agriSeviyesi', "1");
+            
+        }
+
+        function tekrarDene() {
+            document.getElementById('analizFormu').style.display = 'block';
+            document.getElementById('manuelSecimKutusu').style.display = 'none';
+        }
+
+        function hareketlereGit() {
+            const yas = document.getElementById('yasInput').value;
+            const agri = document.getElementById('agriInput').value;
+
+            if(!yas) {
+                alert("Lütfen yaşınızı giriniz.");
+                return;
+            }
+
+            // Verileri kaydet
+            localStorage.setItem('secilenBolge', bulunanBolge);
+            localStorage.setItem('kullaniciYasi', yas);
+            localStorage.setItem('agriSeviyesi', agri);
+
+            // Yönlendir
+            window.location.href = 'bolge_hareketleri.html';
+        }
+    </script>
+
+</body>
+</html>

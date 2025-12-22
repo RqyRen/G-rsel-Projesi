@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #e2e8f0;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+            background-color: #1e293b;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            border: 1px solid #334155;
+        }
+
+        h2 { color: #00bcd4; margin-bottom: 20px; text-align: center; }
+
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; font-weight: bold; color: #94a3b8; }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            color: white;
+            border-radius: 8px;
+            box-sizing: border-box;
+            font-size: 1rem;
+        }
+        
+        textarea { height: 120px; resize: vertical; }
+        input:focus, textarea:focus { border-color: #00bcd4; outline: none; }
+
+        .btn-save {
+            width: 100%;
+            padding: 15px;
+            background-color: #00bcd4;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .btn-save:hover { background-color: #0097a7; }
+
+        .btn-back {
+            display: block; text-align: center; margin-top: 15px;
+            color: #64748b; text-decoration: none;
+        }
+        .btn-back:hover { color: #e2e8f0; }
+
+        .note { font-size: 0.8rem; color: #64748b; margin-top: 5px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h2><i class="fa-solid fa-newspaper"></i> Yeni Makale Ekle</h2>
+        
+        <div class="form-group">
+            <label>Doktor Adı Soyadı</label>
+            <input type="text" id="doktorAd" placeholder="Örn: Prof. Dr. Ahmet Yılmaz">
+        </div>
+
+        <div class="form-group">
+            <label>Uzmanlık Alanı</label>
+            <input type="text" id="uzmanlik" placeholder="Örn: Fizyoterapist">
+        </div>
+
+        <div class="form-group">
+            <label>Konu Başlığı (Kategori)</label>
+            <select id="konu">
+                <option value="Bel Ağrısı">Bel Ağrısı</option>
+                <option value="Boyun Ağrısı">Boyun Ağrısı</option>
+                <option value="Omuz Ağrısı">Omuz Ağrısı</option>
+                <option value="Diz Ağrısı">Diz Ağrısı</option>
+                <option value="Genel Sağlık">Genel Sağlık</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Makale Başlığı</label>
+            <input type="text" id="baslik" placeholder="Örn: Ofis Çalışanları İçin Tavsiyeler">
+        </div>
+
+        <div class="form-group">
+            <label>Kısa İçerik (Özet)</label>
+            <textarea id="icerik" placeholder="Makalenin özetini buraya yazın..."></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Web Linki (Detaylı Okuma İçin)</label>
+            <input type="text" id="link" placeholder="https://...">
+        </div>
+
+        <div class="form-group">
+            <label>Resim Dosya Adı</label>
+            <input type="text" id="resimAdi" placeholder="Örn: doktor_yeni.jpg">
+            <div class="note">* Resmi 'images' klasörüne elle atmayı unutmayın.</div>
+        </div>
+
+        <button class="btn-save" onclick="kaydet()">Kaydet ve Yayınla</button>
+        <a href="admin.html" class="btn-back">İptal ve Geri Dön</a>
+    </div>
+
+    <script>
+        const fs = require('fs');
+        const path = require('path');
+
+        // JSON dosyasının yolu (html klasöründen çıkıp json'a giriyoruz)
+        const dosyaYolu = path.join(__dirname, '../json/makaleler.json');
+
+        function kaydet() {
+            // 1. Verileri Al
+            const ad = document.getElementById('doktorAd').value;
+            const uzmanlik = document.getElementById('uzmanlik').value;
+            const konu = document.getElementById('konu').value;
+            const baslik = document.getElementById('baslik').value;
+            const icerik = document.getElementById('icerik').value;
+            const link = document.getElementById('link').value;
+            let resim = document.getElementById('resimAdi').value;
+
+            // Boş alan kontrolü
+            if (!ad || !baslik || !icerik) {
+                alert("Lütfen önemli alanları doldurun!");
+                return;
+            }
+
+            // Resim boşsa varsayılan ikon ver
+            if (!resim) resim = "doktor_default.jpg";
+
+            // 2. Mevcut Dosyayı Oku
+            let makaleler = [];
+            if (fs.existsSync(dosyaYolu)) {
+                try {
+                    makaleler = JSON.parse(fs.readFileSync(dosyaYolu, 'utf8'));
+                } catch (e) { console.log(e); }
+            }
+
+            // 3. Yeni Nesne Oluştur
+            const yeniMakale = {
+                id: Date.now(), // sonsuz sayısal kimlik
+                ad: ad,
+                uzmanlik: uzmanlik,
+                resim: resim,
+                konu: konu,
+                baslik: baslik,
+                icerik: icerik,
+                link: link
+            };
+
+            // 4. Listeye Ekle ve Kaydet
+            makaleler.push(yeniMakale);
+
+            try {
+                fs.writeFileSync(dosyaYolu, JSON.stringify(makaleler, null, 4));
+                alert("Makale başarıyla eklendi! 🎉");
+                
+                // Formu temizle
+                document.getElementById('doktorAd').value = "";
+                document.getElementById('baslik').value = "";
+                document.getElementById('icerik').value = "";
+                document.getElementById('link').value = "";
+                document.getElementById('resimAdi').value = "";
+                
+            } catch (err) {
+                alert("Kaydederken bir hata oluştu: " + err);
+            }
+        }
+    </script>
+
+</body>
+</html>

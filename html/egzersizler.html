@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy - Tüm Egzersizler</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f4f8;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        /* --- ÜST KISIM --- */
+        .header {
+            width: 100%; max-width: 1200px;
+            display: flex; flex-direction: column; align-items: center;
+            margin-bottom: 30px; position: relative;
+        }
+
+        .header-top {
+            width: 100%; display: flex; justify-content: center; align-items: center;
+            margin-bottom: 20px; position: relative;
+        }
+
+        h2 { color: #0d47a1; margin: 0; font-size: 2rem; display: flex; align-items: center; gap: 10px; }
+        
+        /* Butonlar */
+        .btn-back {
+            position: fixed; left: 20px; top: 50px; z-index: 99; transform: translateY(-50%);
+            color: #64748b; text-decoration: none; font-size: 1.2rem; font-weight: bold;
+            display: flex; align-items: center; gap: 5px; transition: 0.3s;
+        }
+        .btn-back:hover { color: #0d47a1; }
+
+        .btn-history {
+            position: fixed; right: 20px; top: 50px; z-index: 99; transform: translateY(-50%);
+            background-color: #f59e0b; color: white; padding: 10px 20px; border-radius: 30px;
+            text-decoration: none; font-weight: bold; box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.3s;
+        }
+        .btn-history:hover { background-color: #d97706; }
+
+        /* --- ARAMA ÇUBUĞU --- */
+        .search-container { width: 100%; max-width: 600px; position: relative; }
+        .search-input {
+            width: 100%; padding: 15px 20px; padding-left: 50px;
+            border: 2px solid #e2e8f0; border-radius: 50px; font-size: 1.1rem;
+            outline: none; transition: 0.3s; box-sizing: border-box; background-color: white;
+        }
+        .search-input:focus { border-color: #2196f3; box-shadow: 0 0 0 4px rgba(33, 150, 243, 0.1); }
+        .search-icon { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: #94a3b8; font-size: 1.2rem; }
+
+        /* --- HAREKET LİSTESİ --- */
+        .exercise-grid {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px; width: 100%; max-width: 1200px;
+        }
+
+        .ex-card {
+            background: white; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.3s;
+            border: 1px solid #e2e8f0; display: flex; flex-direction: column; cursor: pointer; position: relative;
+        }
+        .ex-card:hover { transform: translateY(-5px); box-shadow: 0 15px 30px rgba(0,0,0,0.1); border-color: #bfdbfe; }
+
+        /* Rating Badge (Kartın üstünde) */
+        .rating-badge {
+            position: absolute; top: 15px; right: 15px;
+            background: rgba(0,0,0,0.8); color: #f59e0b;
+            padding: 5px 10px; border-radius: 10px; font-weight: bold; font-size: 0.8rem; z-index: 2;
+        }
+
+        .ex-img-area {
+            height: 200px; background-color: #f1f5f9; display: flex; justify-content: center; align-items: center; overflow: hidden; position: relative;
+        }
+        .ex-img-area img { width: 100%; height: 100%; object-fit: cover; }
+        .ex-placeholder { color: #cbd5e1; font-size: 3.5rem; display: flex; flex-direction: column; align-items: center; }
+
+        .ex-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .badges { margin-bottom: 10px; display: flex; gap: 5px; flex-wrap: wrap; }
+        .badge { font-size: 0.75rem; padding: 4px 8px; border-radius: 4px; font-weight: bold; text-transform: uppercase; }
+        .bg-blue { background: #e0f2f1; color: #00695c; }
+        .bg-orange { background: #fff3e0; color: #e65100; }
+
+        .ex-title { font-weight: bold; color: #333; font-size: 1.1rem; margin-bottom: 8px; line-height: 1.3; }
+        .ex-desc { color: #64748b; font-size: 0.9rem; line-height: 1.5; flex: 1; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+
+        /* --- MODAL (PUANLAMA EKRANI) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 10000;
+            display: none; justify-content: center; align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white; width: 90%; max-width: 450px;
+            padding: 30px; border-radius: 20px; text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-weight: bold; color: #334155; margin-bottom: 5px; font-size: 0.9rem;}
+        
+        input, textarea {
+            width: 100%; padding: 10px; border: 1px solid #cbd5e1;
+            border-radius: 8px; font-size: 1rem; box-sizing: border-box;
+            transition: 0.3s; font-family: 'Segoe UI', sans-serif;
+        }
+        textarea { height: 80px; resize: none; }
+        
+        input.input-error, textarea.input-error { border-color: #ef4444; background-color: #fef2f2; }
+        .error-msg { color: #ef4444; font-size: 0.8rem; margin-top: 5px; display: none; font-weight: bold; }
+
+        .btn-save { background: #22c55e; color: white; border: none; padding: 12px 30px; border-radius: 50px; font-weight: bold; cursor: pointer; width: 100%; font-size: 1rem; margin-top: 10px; }
+        .btn-close { background: #ef4444; color: white; border: none; padding: 8px 20px; border-radius: 8px; cursor: pointer; margin-top: 10px; font-size: 0.9rem; }
+
+        /* --- TOAST BİLDİRİMİ --- */
+        #toast {
+            visibility: hidden; min-width: 250px; background-color: #22c55e; color: #fff;
+            text-align: center; border-radius: 10px; padding: 16px; position: fixed;
+            z-index: 20000; right: 30px; top: 30px; font-size: 1rem; font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 10px;
+        }
+        #toast.show { visibility: visible; animation: fadein 0.5s, fadeout 0.5s 2.5s; }
+        @keyframes fadein { from {top: 0; opacity: 0;} to {top: 30px; opacity: 1;} }
+        @keyframes fadeout { from {top: 30px; opacity: 1;} to {top: 0; opacity: 0;} }
+
+        /* --- AI ÖNERİ MODALI (Geniş ve Çoklu) --- */
+        #oneriModal .modal-content {
+            max-width: 700px; /* Daha geniş */
+            background: #f0f9ff;
+            border: 2px solid #2196f3;
+        }
+        
+        .suggestion-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .suggestion-card {
+            background: white; border-radius: 10px; overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05); text-align: left;
+            border: 1px solid #b3e5fc; transition: 0.3s;
+        }
+        .suggestion-card:hover { transform: translateY(-3px); border-color: #2196f3; }
+
+        .suggestion-img { width: 100%; height: 120px; object-fit: cover; }
+        
+        .sug-body { padding: 10px; }
+        .sug-title { font-weight: bold; font-size: 0.95rem; margin-bottom: 5px; color: #333; line-height: 1.3;}
+        .sug-rating { font-size: 0.8rem; color: #f59e0b; font-weight: bold; }
+
+        .btn-accept { background: #2196f3; color: white; border: none; padding: 12px 30px; border-radius: 50px; font-weight: bold; cursor: pointer; width: 100%; }
+        .btn-accept:hover { background: #1976d2; }
+
+    </style>
+</head>
+<body>
+
+    <div id="toast"><i class="fa-solid fa-circle-check"></i> Hareket günlüğe eklendi!</div>
+
+    <div class="header">
+        <div class="header-top">
+            <a href="secim.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Ana Menü</a>
+            <a href="hareketlerim.html" class="btn-history"><i class="fa-solid fa-book-open"></i> Günlüğüm</a>
+            <h2><i class="fa-solid fa-dumbbell"></i> Tüm Egzersizler</h2>
+        </div>
+        
+        <div class="search-container">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" class="search-input" id="aramaInput" placeholder="Hareketleri ingilizce ara... (Örn: Back, Neck)" onkeyup="hareketAra()">
+        </div>
+        
+        <p style="color:#64748b; margin-top:10px;" id="sonucSayisi">Yükleniyor...</p>
+    </div>
+
+    <div class="exercise-grid" id="hareketListesi"></div>
+
+    <div class="modal-overlay" id="puanModal">
+        <div class="modal-content">
+            <h3 id="modalBaslik" style="color:#0d47a1; margin-top:0;">Hareket Adı</h3>
+            <p style="color:#64748b; font-size:0.9rem; margin-bottom: 20px;">Antrenmanını kaydet ve puanla!</p>
+            
+            <div class="form-group">
+                <label><i class="fa-solid fa-star" style="color:#f59e0b;"></i> Zorluk Puanı (1-5)</label>
+                <input type="number" id="puanInput" min="1" max="5" step="0.5" placeholder="Örn: 4.5">
+                <div class="error-msg" id="err-puan">Maksimum 5 puan verebilirsin!</div>
+            </div>
+
+            <div class="form-group" style="display:flex; gap:10px;">
+                <div style="flex:1;">
+                    <label>Set</label>
+                    <input type="number" id="setInput" placeholder="3" min="1" max="20">
+                    <div class="error-msg" id="err-set">Max 20!</div>
+                </div>
+                <div style="flex:1;">
+                    <label>Tekrar</label>
+                    <input type="number" id="tekrarInput" placeholder="12" min="1" max="100">
+                    <div class="error-msg" id="err-tekrar">Max 100!</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fa-solid fa-stopwatch"></i> Süre (Saniye)</label>
+                <input type="number" id="sureInput" placeholder="Örn: 45" min="0" max="300">
+                <div class="error-msg" id="err-sure">Max 300 saniye!</div>
+                <div class="error-msg" id="err-genel" style="margin-top:10px;">Lütfen Tekrar veya Süre giriniz.</div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fa-solid fa-comment-dots"></i> Notun / Yorumun</label>
+                <textarea id="yorumInput" placeholder="Nasıl hissettin?"></textarea>
+            </div>
+
+            <button class="btn-save" onclick="kaydet()">Kaydet ve Analiz Et</button>
+            <button class="btn-close" onclick="modalKapat()">Vazgeç</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="oneriModal">
+        <div class="modal-content">
+            <h3 style="color:#2196f3; margin-top:0;"><i class="fa-solid fa-lightbulb"></i> Antrenörün Tavsiyeleri</h3>
+            <p id="oneriMetni" style="color:#555; font-size:1rem;">...</p>
+            
+            <div class="suggestion-grid" id="oneriListesi">
+                </div>
+
+            <button class="btn-accept" onclick="gunlugeGit()">Tamamdır, Günlüğe Git <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const fs = require('fs');
+        const path = require('path');
+
+        const dosyaYolu = path.join(__dirname, '../json/egzersizler.json');
+        const logYolu = path.join(__dirname, '../json/kullanici_loglari.json');
+        
+        const aktifKullanici = localStorage.getItem('aktifKullaniciAdi');
+        let tumHareketler = []; 
+
+        // Global Modal Değişkenleri
+        let secilenHareketAdi = "";
+        let secilenHareketResim = "";
+
+        function verileriYukle() {
+            const listeKutusu = document.getElementById('hareketListesi');
+            listeKutusu.innerHTML = ""; 
+
+            if (fs.existsSync(dosyaYolu)) {
+                try {
+                    const veri = fs.readFileSync(dosyaYolu, 'utf8');
+                    tumHareketler = JSON.parse(veri);
+                    listele(tumHareketler);
+                } catch (e) {
+                    console.log(e);
+                    listeKutusu.innerHTML = "<p>Veritabanı hatası!</p>";
+                }
+            } else {
+                listeKutusu.innerHTML = "<p>Veritabanı bulunamadı!</p>";
+            }
+        }
+
+        function listele(veriListesi) {
+            const listeKutusu = document.getElementById('hareketListesi');
+            listeKutusu.innerHTML = ""; 
+            
+            document.getElementById('sonucSayisi').innerText = `Toplam ${veriListesi.length} hareket listeleniyor.`;
+
+            if (veriListesi.length === 0) {
+                listeKutusu.innerHTML = '<p style="grid-column: span 3; text-align:center;">Aradığınız kriterde hareket bulunamadı.</p>';
+                return;
+            }
+
+            const tersListe = [...veriListesi].reverse();
+
+            tersListe.forEach(h => {
+                const baslik = h.Title || h.ad || "İsimsiz";
+                const aciklama = h.Desc || h.aciklama || "Açıklama yok.";
+                const kategori = h.BodyPart || h.kategori || "Genel";
+                const seviye = h.Level || "Her Seviye";
+                const rating = h.Rating || 5.0; // Rating Gösterimi
+
+                let resimHTML = '';
+                let resimYolu = "../images/logo.ico"; 
+
+                if (h.Image && h.Image !== "") {
+                    resimYolu = h.Image.includes('/') ? h.Image : '../images/' + h.Image;
+                    resimHTML = `<img src="${resimYolu}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                                 <div class="ex-placeholder" style="display:none"><i class="fa-solid fa-image"></i></div>`;
+                } else {
+                    resimHTML = `<div class="ex-placeholder"><i class="fa-solid fa-person-running"></i></div>`;
+                }
+
+                listeKutusu.innerHTML += `
+                    <div class="ex-card" onclick="modalAc('${baslik.replace(/'/g, "\\'")}', '${resimYolu}')">
+                        <div class="rating-badge"><i class="fa-solid fa-fire"></i> ${rating}</div>
+                        <div class="ex-img-area">
+                            ${resimHTML}
+                        </div>
+                        <div class="ex-body">
+                            <div class="badges">
+                                <span class="badge bg-blue">${kategori}</span>
+                                <span class="badge bg-orange">${seviye}</span>
+                            </div>
+                            <div class="ex-title">${baslik}</div>
+                            <div class="ex-desc">${aciklama}</div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function hareketAra() {
+            const aranan = document.getElementById('aramaInput').value.toLowerCase();
+            const filtrelenmis = tumHareketler.filter(h => {
+                const isim = (h.Title || h.ad || "").toLowerCase();
+                const bolge = (h.BodyPart || h.kategori || "").toLowerCase();
+                return isim.includes(aranan) || bolge.includes(aranan);
+            });
+            listele(filtrelenmis);
+        }
+
+        // --- MODAL YÖNETİMİ ---
+        const modal = document.getElementById('puanModal');
+        const oneriModal = document.getElementById('oneriModal'); // Yeni
+
+        function modalAc(ad, resim) {
+            secilenHareketAdi = ad;
+            secilenHareketResim = resim;
+            document.getElementById('modalBaslik').innerText = ad;
+            modal.style.display = 'flex';
+            resetHatalar();
+        }
+
+        function modalKapat() {
+            modal.style.display = 'none';
+            document.getElementById('puanInput').value = "";
+            document.getElementById('setInput').value = "";
+            document.getElementById('tekrarInput').value = "";
+            document.getElementById('sureInput').value = "";
+            document.getElementById('yorumInput').value = "";
+            resetHatalar();
+        }
+
+        function resetHatalar() {
+            document.querySelectorAll('.error-msg').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('input, textarea').forEach(el => el.classList.remove('input-error'));
+        }
+
+        function hataGoster(inputId, msgId) {
+            document.getElementById(inputId).classList.add('input-error');
+            document.getElementById(msgId).style.display = 'block';
+        }
+
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        function gunlugeGit() {
+            window.location.href = 'hareketlerim.html';
+        }
+
+        // --- KAYIT VE ÇOKLU ÖNERİ SİSTEMİ ---
+        function kaydet() {
+            resetHatalar();
+
+            const puan = parseFloat(document.getElementById('puanInput').value);
+            const set = parseInt(document.getElementById('setInput').value);
+            const tekrarVal = document.getElementById('tekrarInput').value;
+            const sureVal = document.getElementById('sureInput').value;
+            const yorum = document.getElementById('yorumInput').value;
+            const tekrar = tekrarVal ? parseInt(tekrarVal) : 0;
+            const sure = sureVal ? parseInt(sureVal) : 0;
+
+            let hataVar = false;
+            if (isNaN(puan) || puan < 0 || puan > 5) { hataGoster('puanInput', 'err-puan'); hataVar = true; }
+            if (isNaN(set) || set <= 0 || set > 20) { hataGoster('setInput', 'err-set'); hataVar = true; }
+            if (!tekrar && !sure) { document.getElementById('err-genel').style.display = 'block'; hataVar = true; }
+            if (hataVar) return;
+
+            // 1. KAYDET
+            const yeniKayit = {
+                id: Date.now(),
+                kullanici: aktifKullanici,
+                hareket: secilenHareketAdi,
+                resim: secilenHareketResim,
+                puan: puan, set: set, tekrar: tekrar || '-', sure: sure ? sure + ' sn' : '-', yorum: yorum || '-',
+                tarih: new Date().toLocaleDateString('tr-TR')
+            };
+
+            let loglar = [];
+            if (!fs.existsSync(logYolu)) fs.writeFileSync(logYolu, "[]");
+            try { loglar = JSON.parse(fs.readFileSync(logYolu, 'utf8')); } catch(e) {}
+            loglar.push(yeniKayit);
+            fs.writeFileSync(logYolu, JSON.stringify(loglar, null, 4));
+
+            modalKapat(); // Puan penceresini kapat
+
+            // 2. ÇOKLU ÖNERİ ANALİZİ
+            const bulunanHareket = tumHareketler.find(h => h.Title === secilenHareketAdi);
+            const mevcutRating = (bulunanHareket && bulunanHareket.Rating) ? parseFloat(bulunanHareket.Rating) : 5.0;
+            const mevcutBolge = (bulunanHareket && bulunanHareket.BodyPart) ? bulunanHareket.BodyPart : "";
+
+            let onerilenler = [];
+            let mesaj = "";
+
+            if (puan <= 2) {
+                mesaj = `Bu hareket sana <b>kolay geldi</b> (${puan}/5). İşte seviyeni arttıracak alternatifler: `;
+                // Daha zor hareketler bul
+                onerilenler = hareketOner(mevcutRating + 0.5, mevcutRating + 4.0, mevcutBolge);
+            } else if (puan >= 4) {
+                mesaj = `Bu hareket seni biraz <b>zorladı</b> (${puan}/5). Daha kontrollü şu hareketleri deneyebilirsin: `;
+                // Daha kolay hareketler bul
+                onerilenler = hareketOner(mevcutRating - 4.0, mevcutRating - 0.5, mevcutBolge);
+            }
+
+            // Eğer öneri varsa YENİ MODALI AÇ, yoksa direkt git
+            if (onerilenler.length > 0) {
+                document.getElementById('oneriMetni').innerHTML = mesaj;
+                const oneriContainer = document.getElementById('oneriListesi');
+                oneriContainer.innerHTML = ""; // Temizle
+
+                // Maksimum 3 tane göster
+                onerilenler.slice(0, 3).forEach(h => {
+                    const imgPath = (h.Image && h.Image.includes('/')) ? h.Image : '../images/' + (h.Image || 'logo.ico');
+                    
+                    oneriContainer.innerHTML += `
+                        <div class="suggestion-card">
+                            <img src="${imgPath}" class="suggestion-img">
+                            <div class="sug-body">
+                                <div class="sug-title">${h.Title}</div>
+                                <div class="sug-rating"><i class="fa-solid fa-fire"></i> Zorluk: ${h.Rating}</div>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                oneriModal.style.display = 'flex';
+            } else {
+                showToast();
+                setTimeout(gunlugeGit, 2000);
+            }
+        }
+
+        // --- ÇOKLU ÖNERİ BULMA FONKSİYONU ---
+        function hareketOner(minRating, maxRating, hedefBolge) {
+            // Kriterlere uyanların hepsini bul
+            const adaylar = tumHareketler.filter(h => {
+                const bolgeUyumu = (h.BodyPart === hedefBolge) || (h.kategori === hedefBolge);
+                const ratingUyumu = h.Rating >= minRating && h.Rating <= maxRating;
+                const aynisiDegil = h.Title !== secilenHareketAdi;
+                return bolgeUyumu && ratingUyumu && aynisiDegil;
+            });
+
+            // Karıştır (Shuffle) ki her seferinde aynısı çıkmasın (Opsiyonel ama hoş olur)
+            // adaylar.sort(() => Math.random() - 0.5); 
+            
+            return adaylar;
+        }
+
+        verileriYukle();
+    </script>
+
+</body>
+</html>

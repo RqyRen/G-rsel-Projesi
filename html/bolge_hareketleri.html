@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy - Hareketler</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f4f8;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0; padding: 20px;
+            display: flex; flex-direction: column; align-items: center;
+        }
+
+        .header {
+            text-align: center; margin-bottom: 30px; width: 100%; max-width: 800px; position: relative;
+        }
+
+        h2 { color: #0d47a1; margin: 0; font-size: 2rem; }
+        .subtitle { color: #64748b; margin-top: 5px; }
+
+        /* Kullanıcı bilgi kartı */
+        .user-status {
+            background-color: #e3f2fd; color: #0277bd;
+            padding: 8px 16px; border-radius: 20px;
+            display: inline-block; margin-top: 10px;
+            font-size: 0.9rem; font-weight: bold; border: 1px solid #b3e5fc;
+        }
+        .user-status.warning {
+            background-color: #fff3e0; color: #ef6c00; border-color: #ffe0b2;
+        }
+
+        /* BUTONLAR */
+        .btn-back {
+             position: fixed; left: 20px; top: 50px; z-index: 99; transform: translateY(-50%);
+            color: #64748b; text-decoration: none; font-size: 1.2rem; font-weight: bold;
+            display: flex; align-items: center; gap: 5px; transition: 0.3s;
+        }
+        .btn-back:hover { color: #0d47a1; }
+
+        .btn-history {
+            position: absolute; right: 0; top: 50%; transform: translateY(-50%);
+            background-color: #f59e0b; color: white; padding: 8px 15px;
+            border-radius: 20px; text-decoration: none; font-weight: bold; font-size: 0.9rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1); transition: 0.3s;
+        }
+        .btn-history:hover { background-color: #d97706; transform: translateY(-50%) scale(1.05); }
+
+        /* LİSTE TASARIMI */
+        .exercise-list {
+            display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px; width: 100%; max-width: 1000px;
+        }
+
+        .ex-card {
+            background: white; border-radius: 15px; overflow: hidden;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05); transition: 0.3s;
+            border: 1px solid #e2e8f0; display: flex; flex-direction: column;
+            cursor: pointer; position: relative;
+        }
+        .ex-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-color: #2196f3; }
+
+        /* yeni eklenen kısım: kartın üzerine rating puanını yazma işi kısmı */
+        .rating-badge {
+            position: absolute; top: 10px; right: 10px;
+            background: rgba(0,0,0,0.7); color: #f59e0b;
+            padding: 5px 10px; border-radius: 10px;
+            font-weight: bold; font-size: 0.8rem; z-index: 2;
+        }
+
+        .ex-img-area {
+            height: 200px; background-color: #e2e8f0;
+            display: flex; justify-content: center; align-items: center; overflow: hidden;
+        }
+        .ex-img-area img { width: 100%; height: 100%; object-fit: cover; }
+        .ex-placeholder { color: #94a3b8; font-size: 3rem; }
+
+        .ex-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+        .ex-title { font-weight: bold; color: #333; font-size: 1.1rem; margin-bottom: 10px; }
+        .ex-desc { color: #64748b; font-size: 0.95rem; line-height: 1.5; flex: 1; }
+        .ex-badge {
+            display: inline-block; background: #e0f2f1; color: #00695c;
+            padding: 4px 10px; border-radius: 4px; font-size: 0.8rem; font-weight: bold;
+            margin-bottom: 10px; width: fit-content;
+        }
+
+        /* --- MODAL (PUANLAMA EKRANI) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 1000;
+            display: none; justify-content: center; align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white; width: 90%; max-width: 450px;
+            padding: 30px; border-radius: 20px; text-align: center;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: popIn 0.3s ease;
+        }
+        @keyframes popIn { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+        .form-group { margin-bottom: 15px; text-align: left; }
+        label { display: block; font-weight: bold; color: #334155; margin-bottom: 5px; font-size: 0.9rem;}
+        
+        input, textarea {
+            width: 100%; padding: 10px; border: 1px solid #cbd5e1;
+            border-radius: 8px; font-size: 1rem; box-sizing: border-box;
+            transition: 0.3s; font-family: 'Segoe UI', sans-serif;
+        }
+        textarea { height: 80px; resize: none; }
+        
+        input.input-error, textarea.input-error { border-color: #ef4444; background-color: #fef2f2; }
+        .error-msg { color: #ef4444; font-size: 0.8rem; margin-top: 5px; display: none; font-weight: bold; }
+
+        .btn-save {
+            background: #22c55e; color: white; border: none; padding: 12px 30px;
+            border-radius: 50px; font-weight: bold; cursor: pointer; width: 100%; font-size: 1rem; margin-top: 10px;
+        }
+        .btn-close {
+            background: #ef4444; color: white; border: none; padding: 8px 20px;
+            border-radius: 8px; cursor: pointer; margin-top: 10px; font-size: 0.9rem;
+        }
+
+        /* --- YENİ EKLENEN STİL: AI ÖNERİ MODALI --- */
+        #oneriModal .modal-content {
+            border: 2px solid #2196f3; /* Mavi çerçeve ile ayırma */
+            background: #f0f9ff;
+        }
+        .suggestion-card {
+            background: white; padding: 15px; border-radius: 10px; margin: 15px 0;
+            border: 1px solid #b3e5fc; display: flex; align-items: center; gap: 15px;
+            text-align: left;
+        }
+        .suggestion-img { width: 60px; height: 60px; border-radius: 8px; object-fit: cover; }
+        
+        .btn-accept {
+            background: #2196f3; color: white; border: none; padding: 12px 30px;
+            border-radius: 50px; font-weight: bold; cursor: pointer; width: 100%;
+        }
+        .btn-accept:hover { background: #1976d2; }
+
+
+        /* --- TOAST BİLDİRİMİ --- */
+        #toast {
+            visibility: hidden;
+            min-width: 250px;
+            background-color: #22c55e; /* yeşil kısım */
+            color: #fff;
+            text-align: center;
+            border-radius: 10px;
+            padding: 16px;
+            position: fixed;
+            z-index: 2000;
+            right: 30px;
+            top: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        #toast.show {
+            visibility: visible;
+            animation: fadein 0.5s, fadeout 0.5s 2.5s;
+        }
+
+        @keyframes fadein { from {top: 0; opacity: 0;} to {top: 30px; opacity: 1;} }
+        @keyframes fadeout { from {top: 30px; opacity: 1;} to {top: 0; opacity: 0;} }
+
+    </style>
+</head>
+<body>
+
+    <div id="toast"><i class="fa-solid fa-circle-check"></i> Hareketiniz günlüğünüze kaydedildi!</div>
+
+    <div class="header">
+        <a href="secim.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Geri Dön</a>
+        <a href="hareketlerim.html" class="btn-history"><i class="fa-solid fa-book-open"></i> Günlüğüm</a>
+        
+        <h2 id="baslikBolge">Bölge Hareketleri</h2>
+        <div id="kullaniciDurumu" class="user-status">Analiz Ediliyor...</div>
+    </div>
+
+    <div class="exercise-list" id="hareketListesi">
+        <p style="text-align:center; width:100%;">Yükleniyor...</p>
+    </div>
+
+    <div class="modal-overlay" id="puanModal">
+        <div class="modal-content">
+            <h3 id="modalBaslik" style="color:#0d47a1; margin-top:0;">Hareket Adı</h3>
+            <p style="color:#64748b; font-size:0.9rem; margin-bottom: 20px;">Antrenmanını kaydet, zorluğu not al!</p>
+            
+            <div class="form-group">
+                <label><i class="fa-solid fa-star" style="color:#f59e0b;"></i> Zorluk Puanı (1-5)</label>
+                <input type="number" id="puanInput" min="1" max="5" step="0.5" placeholder="Örn: 4.5">
+                <div class="error-msg" id="err-puan">Maksimum 5 puan verebilirsin!</div>
+            </div>
+
+            <div class="form-group" style="display:flex; gap:10px;">
+                <div style="flex:1;">
+                    <label>Set</label>
+                    <input type="number" id="setInput" placeholder="3" min="1" max="20">
+                    <div class="error-msg" id="err-set">Max 20!</div>
+                </div>
+                <div style="flex:1;">
+                    <label>Tekrar</label>
+                    <input type="number" id="tekrarInput" placeholder="12" min="1" max="100">
+                    <div class="error-msg" id="err-tekrar">Max 100!</div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fa-solid fa-stopwatch"></i> Süre (Saniye)</label>
+                <input type="number" id="sureInput" placeholder="Örn: 45" min="0" max="300">
+                <div class="error-msg" id="err-sure">Max 300 saniye!</div>
+                <div class="error-msg" id="err-genel" style="margin-top:10px;">Lütfen Tekrar veya Süre giriniz.</div>
+            </div>
+
+            <div class="form-group">
+                <label><i class="fa-solid fa-comment-dots"></i> Yorumun / Notun</label>
+                <textarea id="yorumInput" placeholder="Nasıl hissettin? (Örn: Son sette zorlandım...)"></textarea>
+            </div>
+
+            <button class="btn-save" onclick="kaydet()">Kaydet ve Analiz Et</button>
+            <button class="btn-close" onclick="modalKapat()">Vazgeç</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="oneriModal">
+        <div class="modal-content">
+            <h3 style="color:#2196f3; margin-top:0;"><i class="fa-solid fa-lightbulb"></i> Antrenör Tavsiyesi</h3>
+            <p id="oneriMetni" style="color:#555; font-size:1rem; margin-bottom: 10px;">...</p>
+            
+            <div class="suggestion-card" id="oneriKarti">
+                <img src="" id="oneriResim" class="suggestion-img">
+                <div>
+                    <div id="oneriBaslik" style="font-weight:bold; color:#333;">Hareket Adı</div>
+                    <div id="oneriRating" style="font-size:0.8rem; color:#f59e0b; font-weight:bold;">Rating: 0.0</div>
+                </div>
+            </div>
+
+            <button class="btn-accept" onclick="gunlugeGit()">Harika! Günlüğe Git <i class="fa-solid fa-arrow-right"></i></button>
+        </div>
+    </div>
+
+    <script>
+        const fs = require('fs');
+        const path = require('path');
+
+        const dosyaYolu = path.join(__dirname, '../json/egzersizler.json');
+        const logYolu = path.join(__dirname, '../json/kullanici_loglari.json');
+        
+        // --- 1. ADIM: VERİLERİ ÇEKME ---
+        const secilenBolge = localStorage.getItem('secilenBolge') || "Genel";
+        const aktifKullanici = localStorage.getItem('aktifKullaniciAdi');
+        
+        // localStorage'dan yaş ve ağrıyı alma
+        const kullaniciYasi = parseInt(localStorage.getItem('kullaniciYasi')) || 30; 
+        const agriSeviyesi = parseInt(localStorage.getItem('agriSeviyesi')) || 1;
+
+        document.getElementById('baslikBolge').innerText = secilenBolge + " Egzersizleri";
+        
+        // Durum Çubuğu
+        const durumKutusu = document.getElementById('kullaniciDurumu');
+        durumKutusu.innerHTML = `<i class="fa-solid fa-user"></i> Yaş: ${kullaniciYasi} | <i class="fa-solid fa-bolt"></i> Ağrı: ${agriSeviyesi}/5`;
+
+        // GLOBAL DEĞİŞKENLER
+        let tumHareketlerData = []; // Öneri yapabilmek için tüm datayı burada tut
+        let secilenHareketAdi = "";
+        let secilenHareketResim = "";
+
+        const bolgeSozlugu = {
+            "Omuz": ["Shoulders", "Omuz"],
+            "Bel": ["Waist", "Lower Back", "Back", "Bel", "Sırt"],
+            "Boyun": ["Neck", "Boyun"],
+            "Bacak": ["Legs", "Quadriceps", "Calves", "Hamstrings", "Bacak"]
+        };
+
+        function hareketleriGetir() {
+            const listeKutusu = document.getElementById('hareketListesi');
+            listeKutusu.innerHTML = "";
+
+            if (fs.existsSync(dosyaYolu)) {
+                try {
+                    const veri = fs.readFileSync(dosyaYolu, 'utf8');
+                    tumHareketlerData = JSON.parse(veri); // datayı global değişkene yükle
+                    
+                    const hedefler = bolgeSozlugu[secilenBolge] || [];
+                    
+                    // --- BÖLGE FİLTRESİ ---
+                    let filtrelenmis = tumHareketlerData.filter(h => {
+                        return hedefler.includes(h.BodyPart) || hedefler.includes(h.kategori);
+                    });
+
+                    // --- GÜVENLİK FİLTRESİ (Yaş/Ağrı) ---
+                    const riskliGrup = (kullaniciYasi >= 60) || (agriSeviyesi >= 4);
+
+                    if (riskliGrup) {
+                        durumKutusu.classList.add('warning');
+                        durumKutusu.innerHTML += " (Güvenli Mod 🛡️)";
+                        filtrelenmis = filtrelenmis.filter(h => {
+                            const seviye = (h.Level || "Normal").toLowerCase();
+                            return seviye !== 'intermediate' && seviye !== 'expert';
+                        });
+                    } else {
+                        durumKutusu.innerHTML += " (Tam Erişim ✅)";
+                    }
+
+                    // --- LİSTELEME ---
+                    if (filtrelenmis.length === 0) {
+                        listeKutusu.innerHTML = `<div style="grid-column: 1/-1; text-align:center; padding: 40px; color:#666;">
+                            <h3>Uygun Hareket Bulunamadı</h3>
+                        </div>`;
+                        return;
+                    }
+
+                    filtrelenmis.forEach(h => {
+                        let resimYolu = "";
+                        let resimHTML = "";
+                        // Rating Gösterimi (Varsayılan 5.0)
+                        let ratingPuani = h.Rating || 5.0; 
+                        
+                        if (h.Image) {
+                             resimYolu = h.Image.includes('/') ? h.Image : '../images/' + h.Image;
+                             resimHTML = `<img src="${resimYolu}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                                          <div class="ex-placeholder" style="display:none"><i class="fa-solid fa-image"></i></div>`;
+                        } else {
+                             resimYolu = "../images/logo.ico"; 
+                             resimHTML = `<div class="ex-placeholder"><i class="fa-solid fa-person-running"></i></div>`;
+                        }
+
+                        // Kartın içine rating badge 
+                        listeKutusu.innerHTML += `
+                            <div class="ex-card" onclick="modalAc('${h.Title.replace(/'/g, "\\'")}', '${resimYolu}')">
+                                <div class="rating-badge"><i class="fa-solid fa-fire"></i> ${ratingPuani}</div>
+                                <div class="ex-img-area">${resimHTML}</div>
+                                <div class="ex-body">
+                                    <div class="ex-badge">${h.Level || 'Genel'}</div>
+                                    <div class="ex-title">${h.Title}</div>
+                                    <div class="ex-desc">${h.Desc}</div>
+                                </div>
+                            </div>
+                        `;
+                    });
+
+                } catch (e) {
+                    console.log(e);
+                    listeKutusu.innerHTML = "Veri okuma hatası!";
+                }
+            } else {
+                listeKutusu.innerHTML = "Veritabanı dosyası bulunamadı!";
+            }
+        }
+
+        // --- MODAL YÖNETİMİ ---
+        const modal = document.getElementById('puanModal');
+        const oneriModal = document.getElementById('oneriModal'); // Yeni Modal
+
+        function modalAc(ad, resim) {
+            secilenHareketAdi = ad;
+            secilenHareketResim = resim;
+            document.getElementById('modalBaslik').innerText = ad;
+            modal.style.display = 'flex';
+            resetHatalar();
+        }
+
+        function modalKapat() {
+            modal.style.display = 'none';
+            // Inputları temizle
+            document.getElementById('puanInput').value = "";
+            document.getElementById('setInput').value = "";
+            document.getElementById('tekrarInput').value = "";
+            document.getElementById('sureInput').value = "";
+            document.getElementById('yorumInput').value = "";
+            resetHatalar();
+        }
+
+        function resetHatalar() {
+            document.querySelectorAll('.error-msg').forEach(el => el.style.display = 'none');
+            document.querySelectorAll('input, textarea').forEach(el => el.classList.remove('input-error'));
+        }
+
+        function hataGoster(inputId, msgId) {
+            document.getElementById(inputId).classList.add('input-error');
+            document.getElementById(msgId).style.display = 'block';
+        }
+
+        function showToast() {
+            const toast = document.getElementById("toast");
+            toast.className = "show";
+            setTimeout(function(){ toast.className = toast.className.replace("show", ""); }, 3000);
+        }
+
+        // --- ASIL OLAY: KAYIT VE YAPAY ZEKA ÖNERİSİ ---
+        function kaydet() {
+            resetHatalar();
+
+            const puan = parseFloat(document.getElementById('puanInput').value);
+            const set = parseInt(document.getElementById('setInput').value);
+            const tekrar = parseInt(document.getElementById('tekrarInput').value) || 0;
+            const sure = parseInt(document.getElementById('sureInput').value) || 0;
+            const yorum = document.getElementById('yorumInput').value;
+
+            // Validasyon
+            let hataVar = false;
+            if (isNaN(puan) || puan < 0 || puan > 5) { hataGoster('puanInput', 'err-puan'); hataVar = true; }
+            if (isNaN(set) || set <= 0 || set > 20) { hataGoster('setInput', 'err-set'); hataVar = true; }
+            if (!tekrar && !sure) { document.getElementById('err-genel').style.display = 'block'; hataVar = true; }
+            if (hataVar) return;
+
+            // 1. ADIM: KAYDETME
+            const yeniKayit = {
+                id: Date.now(),
+                kullanici: aktifKullanici,
+                hareket: secilenHareketAdi,
+                resim: secilenHareketResim,
+                puan: puan, set: set, tekrar: tekrar || '-', sure: sure ? sure + ' sn' : '-', yorum: yorum || '-',
+                tarih: new Date().toLocaleDateString('tr-TR')
+            };
+
+            let loglar = [];
+            if (!fs.existsSync(logYolu)) fs.writeFileSync(logYolu, "[]");
+            try { loglar = JSON.parse(fs.readFileSync(logYolu, 'utf8')); } catch(e) {}
+            loglar.push(yeniKayit);
+            fs.writeFileSync(logYolu, JSON.stringify(loglar, null, 4));
+
+            modalKapat(); // Puan modalını kapat
+
+            // 2. ADIM: YAPAY ZEKA ÖNERİ MOTORU
+            // Şu anki hareketin rating'ini bulma kısmı
+            const bulunanHareket = tumHareketlerData.find(h => h.Title === secilenHareketAdi);
+            const mevcutRating = (bulunanHareket && bulunanHareket.Rating) ? parseFloat(bulunanHareket.Rating) : 5.0;
+            const mevcutBolge = (bulunanHareket && bulunanHareket.BodyPart) ? bulunanHareket.BodyPart : "";
+
+            let onerilenHareket = null;
+            let mesaj = "";
+
+            if (puan <= 2) { 
+                // SENARYO 1: (Rating Arttır)
+                // Rating'i mevcut olandan +0.5 ile +3.0 arası fazla olan bir şey bul
+                mesaj = `Bu hareket sana <b>kolay geldi</b> (${puan}/5). Bir dahaki sefere seviyeyi biraz arttıralım! `;
+                onerilenHareket = hareketOner(mevcutRating + 0.5, mevcutRating + 3.0, mevcutBolge);
+
+            } else if (puan >= 4) {
+                // SENARYO 2: ÇOK ZOR (Rating Düşür)
+                // Rating'i mevcut olandan -3.0 ile -0.5 arası düşük olan bir şey bul
+                mesaj = `Bu hareket seni <b>zorladı</b> (${puan}/5). Bir dahaki sefere daha kontrollü bir hareket deneyelim. `;
+                onerilenHareket = hareketOner(mevcutRating - 3.0, mevcutRating - 0.5, mevcutBolge);
+            }
+
+            // Eğer uygun bir öneri bulunduysa MODALI AÇ
+            if (onerilenHareket) {
+                const imgPath = onerilenHareket.Image.includes('/') ? onerilenHareket.Image : '../images/' + onerilenHareket.Image;
+                
+                document.getElementById('oneriMetni').innerHTML = mesaj;
+                document.getElementById('oneriBaslik').innerText = onerilenHareket.Title;
+                document.getElementById('oneriRating').innerText = `Zorluk Seviyesi (Rating): ${onerilenHareket.Rating}`;
+                document.getElementById('oneriResim').src = imgPath;
+                
+                oneriModal.style.display = 'flex'; // Yeni modalı aç
+            } else {
+                // Öneri yoksa veya puan 3 ise direkt eski sistem (Günlüğe git)
+                showToast();
+                setTimeout(gunlugeGit, 2000);
+            }
+        }
+
+        // --- AKILLI FİLTRELEME YARDIMCISI ---
+        function hareketOner(minRating, maxRating, hedefBolge) {
+            // Sadece aynı bölgedeki hareketlere bak
+            const adaylar = tumHareketlerData.filter(h => {
+                const bolgeUyumu = (h.BodyPart === hedefBolge) || (h.kategori === hedefBolge);
+                const ratingUyumu = h.Rating >= minRating && h.Rating <= maxRating;
+                const aynisiDegil = h.Title !== secilenHareketAdi; // Kendisini önerme
+                return bolgeUyumu && ratingUyumu && aynisiDegil;
+            });
+
+            // Varsa ilkini, yoksa null döndür
+            return adaylar.length > 0 ? adaylar[0] : null;
+        }
+
+        function gunlugeGit() {
+            window.location.href = 'hareketlerim.html';
+        }
+
+        hareketleriGetir();
+    </script>
+
+</body>
+</html>

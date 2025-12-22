@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>CarePhy</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            background-color: #f0f4f8;
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* --- BAŞLIK --- */
+        .header {
+            width: 100%;
+            max-width: 1200px;
+            position: relative;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+
+        h2 { color: #00bcd4; margin: 0; font-size: 2rem; display: inline-flex; align-items: center; gap: 10px; }
+        p { color: #64748b; margin-top: 5px; }
+
+        .btn-back {
+            position: fixed; /*ekranın sol üstünde kullanıcı aşağı indiğinde onunla beraber inmesi için*/
+            left: 20px;
+            top: 50px;
+            z-index: 9999; /*yazıların veya kutucukların en üstünde durmasını sağlamak için*/
+            transform: translateY(-50%);
+            color: #64748b; text-decoration: none; font-size: 1.2rem; font-weight: bold;
+            display: flex; align-items: center; gap: 5px; transition: 0.3s;
+        }
+        .btn-back:hover { color: #00bcd4; }
+
+        /* --- IZGARA YAPISI --- */
+        .articles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 30px;
+            width: 100%;
+            max-width: 1200px;
+        }
+        /* --- WEB LİNK BUTONU --- */
+        .btn-web-link {
+            display: block; /* Alt satıra geçsin */
+            width: 100%;
+            margin-top: 20px;
+            text-decoration: none;
+            background-color: #4caf50; 
+            color: white;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-weight: bold;
+            transition: 0.3s;
+            box-sizing: border-box;
+        }
+        .btn-web-link:hover {
+            background-color: #43a047;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        /* --- KART TASARIMI --- */
+        .doc-card {
+            background: white;
+            border-radius: 20px;
+            padding: 25px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+            transition: 0.3s;
+            border: 1px solid #e2e8f0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .doc-card:hover { transform: translateY(-10px); box-shadow: 0 15px 40px rgba(0,188,212,0.2); border-color: #b2ebf2; }
+
+        /* Doktor Resmi */
+        .doc-img-box {
+            width: 100px; height: 100px;
+            border-radius: 50%;
+            overflow: hidden;
+            margin-bottom: 15px;
+            border: 4px solid #e0f7fa;
+            position: relative;
+        }
+
+        .doc-img-box img { width: 100%; height: 100%; object-fit: cover; }
+        
+        .doc-placeholder {
+            width: 100%; height: 100%; background: #e0f7fa; color: #00bcd4;
+            display: flex; justify-content: center; align-items: center; font-size: 2.5rem;
+        }
+
+        /* Yazılar */
+        .doc-name { font-weight: bold; font-size: 1.1rem; color: #333; margin-bottom: 2px; }
+        .doc-title { font-size: 0.85rem; color: #0097a7; margin-bottom: 15px; font-weight: 600; text-transform: uppercase; }
+
+        .article-tag {
+            background: #fff3e0; color: #e65100;
+            padding: 4px 10px; border-radius: 15px; font-size: 0.8rem;
+            font-weight: bold; margin-bottom: 10px; display: inline-block;
+        }
+
+        .article-head { font-size: 1.2rem; font-weight: bold; color: #0d47a1; margin-bottom: 10px; line-height: 1.3; }
+        .article-preview { color: #64748b; font-size: 0.95rem; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 20px; }
+
+        .btn-read {
+            margin-top: auto;
+            background-color: #00bcd4; color: white;
+            border: none; padding: 10px 25px; border-radius: 20px;
+            font-weight: bold; cursor: pointer; transition: 0.3s;
+            width: 100%;
+        }
+        .btn-read:hover { background-color: #0097a7; }
+
+        /* --- POPUP (MODAL) --- */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.6); z-index: 999;
+            display: none; justify-content: center; align-items: center;
+            backdrop-filter: blur(5px);
+        }
+
+        .modal-content {
+            background: white; width: 600px; padding: 40px;
+            border-radius: 20px; position: relative;
+            box-shadow: 0 0 50px rgba(0,0,0,0.5);
+            animation: popUp 0.3s ease-out;
+            max-height: 80vh; overflow-y: auto;
+        }
+
+        .btn-close-modal {
+            position: absolute; top: 20px; right: 20px;
+            background: #ffebee; color: #d32f2f;
+            border: none; width: 40px; height: 40px; border-radius: 50%;
+            font-size: 1.2rem; cursor: pointer; transition: 0.3s;
+        }
+        .btn-close-modal:hover { background: #d32f2f; color: white; }
+
+        @keyframes popUp { from { transform: scale(0.8); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+    </style>
+</head>
+<body>
+
+    <div class="header">
+        <a href="secim.html" class="btn-back"><i class="fa-solid fa-arrow-left"></i> Ana Menü</a>
+        <h2><i class="fa-solid fa-user-doctor"></i> Uzman Yazıları & Sağlık Rehberi</h2>
+        <p>Fizik tedavi uzmanlarımızın sizler için hazırladığı makaleler.</p>
+    </div>
+
+    <div class="articles-grid" id="makaleListesi"></div>
+
+    <div class="modal-overlay" id="okumaModali">
+    <div class="modal-content">
+        <button class="btn-close-modal" onclick="modaliKapat()">✕</button>
+        <span class="article-tag" id="modalKonu">Konu</span>
+        <h2 id="modalBaslik" style="color: #0d47a1; margin-top: 10px;">Başlık</h2>
+
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px; border-bottom: 1px solid #eee; padding-bottom: 15px;">
+            <i class="fa-solid fa-user-md" style="color:#00bcd4;"></i>
+            <span id="modalDoktor" style="color:#555; font-weight:600;">Doktor Adı</span>
+        </div>
+
+        <p id="modalIcerik" style="line-height: 1.8; color: #444; font-size: 1.05rem;">
+            İçerik...
+        </p>
+
+        <a href="#" target="_blank" id="modalLink" class="btn-web-link">
+            <i class="fa-solid fa-external-link-alt"></i> Makalenin Tamamını Oku (Web)
+        </a>
+
+    </div>
+</div>
+
+    <script>
+        const fs = require('fs');
+        const path = require('path');
+        const dosyaYolu = path.join(__dirname, '../json/makaleler.json');
+
+        let tumMakaleler = [];
+
+        function makaleleriYukle() {
+            const liste = document.getElementById('makaleListesi');
+            
+            if (fs.existsSync(dosyaYolu)) {
+                try {
+                    const veri = fs.readFileSync(dosyaYolu, 'utf8');
+                    tumMakaleler = JSON.parse(veri);
+
+                    tumMakaleler.forEach(m => {
+                        // Resim kontrolü (Yoksa ikon koy)
+                        let resimHTML = '';
+                        // Basitlik olsun diye resimleri 'images/' klasöründen ara
+                        const resimYolu = '../images/' + m.resim;
+                        
+                        resimHTML = `<img src="${resimYolu}" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+                                     <div class="doc-placeholder" style="display:none"><i class="fa-solid fa-user-doctor"></i></div>`;
+
+                        liste.innerHTML += `
+                            <div class="doc-card">
+                                <div class="doc-img-box">${resimHTML}</div>
+                                <div class="doc-name">${m.ad}</div>
+                                <div class="doc-title">${m.uzmanlik}</div>
+                                <hr style="width: 50%; border: 0; border-top: 1px solid #eee; margin: 15px 0;">
+                                <div class="article-tag">${m.konu}</div>
+                                <div class="article-head">${m.baslik}</div>
+                                <div class="article-preview">${m.icerik}</div>
+                                <button class="btn-read" onclick="oku(${m.id})">Makaleyi Oku</button>
+                            </div>
+                        `;
+                    });
+
+                } catch (e) { liste.innerHTML = "Veri hatası!"; }
+            } else {
+                liste.innerHTML = "Makale dosyası bulunamadı!";
+            }
+        }
+
+        // --- MODAL İŞLEMLERİ ---
+        const modal = document.getElementById('okumaModali');
+
+        function oku(id) {
+            const makale = tumMakaleler.find(m => m.id === id);
+            if (makale) {
+                document.getElementById('modalKonu').innerText = makale.konu;
+                document.getElementById('modalBaslik').innerText = makale.baslik;
+                document.getElementById('modalDoktor').innerText = makale.ad;
+                document.getElementById('modalIcerik').innerText = makale.icerik;
+                // linki butona tanımlıyoruz
+                const linkButonu = document.getElementById('modalLink');
+                linkButonu.href = makale.link;
+                
+                modal.style.display = 'flex';
+            }
+        }
+
+        function modaliKapat() {
+            modal.style.display = 'none';
+        }
+
+        // Dışarı tıklayınca kapat
+        modal.addEventListener('click', function(e) {
+            if (e.target === modal) modaliKapat();
+        });
+
+        makaleleriYukle();
+    </script>
+
+</body>
+</html>
